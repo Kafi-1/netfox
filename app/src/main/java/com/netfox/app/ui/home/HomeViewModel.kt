@@ -51,22 +51,42 @@ class HomeViewModel @Inject constructor(
             loadedCategories.clear()
 
             try {
+                if (forceRefresh) contentRepository.clearCache()
+
+                val index = contentRepository.loadIndex(forceRefresh)
+                if (index.isEmpty()) {
+                    _error.value = contentRepository.getLastError()
+                        ?: "Failed to load content. Check your connection."
+                    _isLoading.value = false
+                    return@launch
+                }
+
                 val isPremium = PrefsManager.isPremium(getApplication())
-                val categories = contentRepository.getCategoriesPaginated(0, isPremium)
-                loadedCategories.addAll(categories)
+                val pageSize = 4
+                val pageCategories = index.take(pageSize)
+
+                for (catInfo in pageCategories) {
+                    val contents = contentRepository.getCategoryContent(catInfo.name)
+                    if (contents.isNotEmpty()) {
+                        val displayContents = if (isPremium) contents
+                        else contents.take(Constants.FREE_CONTENT_LIMIT_PER_CATEGORY)
+                        loadedCategories.add(Category(catInfo.name, displayContents, catInfo.count))
+                    }
+                }
+
                 _categories.value = loadedCategories.toList()
+                hasMoreData = index.size > pageSize
 
-                contentRepository.getLastError()?.let { _error.value = it }
+                // Hero banner from Now Playing or Popular or first category
+                val heroCategory = index.find { it.name == "Now Playing" }
+                    ?: index.find { it.name == "Popular" }
+                    ?: index.firstOrNull()
 
-                // Hero banner
-                val allCategories = contentRepository.getCategories()
-                val nowPlaying = allCategories.find { it.name == "Now Playing" }
-                _heroContent.value = nowPlaying?.contents?.take(10)
-                    ?: allCategories.firstOrNull()?.contents?.take(10)
-                    ?: emptyList()
+                if (heroCategory != null) {
+                    val heroItems = contentRepository.getCategoryContent(heroCategory.name)
+                    _heroContent.value = heroItems.take(10)
+                }
 
-                // Free users get all content on page 0, no more pages
-                hasMoreData = isPremium && categories.isNotEmpty()
             } catch (e: Exception) {
                 _error.value = "Failed to load content. Check your connection."
             } finally {
@@ -83,24 +103,26 @@ class HomeViewModel @Inject constructor(
             currentPage++
 
             try {
+                val index = contentRepository.loadIndex()
                 val isPremium = PrefsManager.isPremium(getApplication())
-                val newCategories = contentRepository.getCategoriesPaginated(currentPage, isPremium)
+                val pageSize = 4
+                val start = currentPage * pageSize
+                val end = minOf(start + pageSize, index.size)
 
-                if (newCategories.isEmpty()) {
+                if (start >= index.size) {
                     hasMoreData = false
                 } else {
-                    for (newCat in newCategories) {
-                        val existingIndex = loadedCategories.indexOfFirst { it.name == newCat.name }
-                        if (existingIndex != -1) {
-                            val existing = loadedCategories[existingIndex]
-                            loadedCategories[existingIndex] = existing.copy(
-                                contents = existing.contents + newCat.contents
-                            )
-                        } else {
-                            loadedCategories.add(newCat)
+                    val pageCategories = index.subList(start, end)
+                    for (catInfo in pageCategories) {
+                        val contents = contentRepository.getCategoryContent(catInfo.name)
+                        if (contents.isNotEmpty()) {
+                            val displayContents = if (isPremium) contents
+                            else contents.take(Constants.FREE_CONTENT_LIMIT_PER_CATEGORY)
+                            loadedCategories.add(Category(catInfo.name, displayContents, catInfo.count))
                         }
                     }
                     _categories.value = loadedCategories.toList()
+                    hasMoreData = end < index.size
                 }
             } catch (_: Exception) {
                 hasMoreData = false
@@ -111,7 +133,10 @@ class HomeViewModel @Inject constructor(
     }
 
     fun refresh() {
-        contentRepository.clearCache()
         loadContent(forceRefresh = true)
     }
+}
+
+private object Constants {
+    const val FREE_CONTENT_LIMIT_PER_CATEGORY = 5
 }

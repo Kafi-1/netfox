@@ -1,8 +1,8 @@
 package com.netfox.app.util
 
 object Constants {
-    const val PLEX_M3U_URL = "https://plex.uskamlesh3.serv00.net/playlist.m3u8"
-    const val FIBWATCH_M3U_URL = "https://raw.githubusercontent.com/srhady/join_telegram_chennal-livesportsplay/refs/heads/main/latest_movies.m3u"
+    const val CHANNELS_BASE_URL = "https://raw.githubusercontent.com/Kafi-1/netfox/main/data/channels/"
+    const val INDEX_URL = CHANNELS_BASE_URL + "index.json"
 
     const val FREE_CONTENT_LIMIT = 50
     const val PAGE_SIZE = 25

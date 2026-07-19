@@ -10,10 +10,12 @@ import com.netfox.app.util.NetworkUtil
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import org.json.JSONObject
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -24,161 +26,166 @@ class ContentRepository @Inject constructor(
 ) {
 
     private val client = OkHttpClient.Builder()
-        .connectTimeout(15, TimeUnit.SECONDS)
-        .readTimeout(30, TimeUnit.SECONDS)
+        .connectTimeout(30, TimeUnit.SECONDS)
+        .readTimeout(60, TimeUnit.SECONDS)
         .build()
 
-    private var cachedContent: List<Content>? = null
-    private var cachedCategories: List<Category>? = null
-    private var cacheTime = 0L
-    private val cacheTtl = 30 * 60 * 1000L
-
+    private var categoryIndex: List<CategoryInfo>? = null
+    private val loadedCategories = mutableMapOf<String, List<Content>>()
     private var lastError: String? = null
+
+    data class CategoryInfo(
+        val name: String,
+        val file: String,
+        val count: Int
+    )
 
     fun getLastError(): String? = lastError
 
-    suspend fun getAllContent(forceRefresh: Boolean = false): List<Content> {
-        if (!forceRefresh && cachedContent != null && System.currentTimeMillis() - cacheTime < cacheTtl) {
-            return cachedContent!!
-        }
+    suspend fun loadIndex(forceRefresh: Boolean = false): List<CategoryInfo> {
+        if (!forceRefresh && categoryIndex != null) return categoryIndex!!
 
         return withContext(Dispatchers.IO) {
-            val allContent = mutableListOf<Content>()
             lastError = null
+            try {
+                val json = fetchUrl(Constants.INDEX_URL)
+                if (json != null) {
+                    val index = parseIndex(json)
+                    categoryIndex = index
+                    return@withContext index
+                }
+            } catch (_: Exception) {}
 
-            // Fetch both M3U sources in parallel
-            val (plexResult, fibResult) = coroutineScope {
-                val plex = async { fetchM3U(Constants.PLEX_M3U_URL) }
-                val fib = async { fetchM3U(Constants.FIBWATCH_M3U_URL) }
-                Pair(plex.await(), fib.await())
+            if (!NetworkUtil.isConnected(context)) {
+                lastError = "No internet connection."
+            } else {
+                lastError = "Failed to load content index."
             }
 
-            plexResult?.let { allContent.addAll(M3UParser.parse(it, "plex")) }
-            fibResult?.let { allContent.addAll(M3UParser.parse(it, "fibwatch")) }
-
-            if (allContent.isEmpty()) {
-                if (!NetworkUtil.isConnected(context)) {
-                    lastError = "No internet connection. Showing cached content."
-                } else {
-                    lastError = "Failed to load content from sources. Check your connection."
-                }
-
-                val cached = ContentCacheManager.loadCategories(context)
-                if (cached != null) {
-                    cachedCategories = cached
-                    cachedContent = cached.flatMap { it.contents }
-                    return@withContext cachedContent!!
-                }
-
-                return@withContext emptyList()
+            val cached = ContentCacheManager.loadCategories(context)
+            if (cached != null) {
+                categoryIndex = cached.map { CategoryInfo(it.name, "", it.contents.size) }
+                cached.forEach { loadedCategories[it.name] = it.contents }
             }
 
-            cachedContent = allContent
-            cacheTime = System.currentTimeMillis()
-
-            val categories = allContent
-                .groupBy { it.category }
-                .map { (name, contents) -> Category(name, contents) }
-                .sortedByDescending { it.contents.size }
-            cachedCategories = categories
-            ContentCacheManager.saveCategories(context, categories)
-
-            allContent
+            categoryIndex ?: emptyList()
         }
     }
 
     suspend fun getCategories(forceRefresh: Boolean = false): List<Category> {
-        if (!forceRefresh && cachedCategories != null && System.currentTimeMillis() - cacheTime < cacheTtl) {
-            return cachedCategories!!
+        val index = loadIndex(forceRefresh)
+        return index.map { info ->
+            val contents = loadedCategories[info.name] ?: emptyList()
+            Category(name = info.name, contents = contents, totalCount = info.count)
+        }
+    }
+
+    suspend fun getCategoryContent(categoryName: String, forceRefresh: Boolean = false): List<Content> {
+        if (!forceRefresh && loadedCategories.containsKey(categoryName)) {
+            return loadedCategories[categoryName]!!
         }
 
-        val allContent = getAllContent(forceRefresh)
-        if (allContent.isEmpty() && cachedCategories != null) {
-            return cachedCategories!!
+        return withContext(Dispatchers.IO) {
+            val index = loadIndex()
+            val info = index.find { it.name == categoryName } ?: return@withContext emptyList()
+            val url = Constants.CHANNELS_BASE_URL + info.file
+            val m3uData = fetchUrl(url)
+            if (m3uData != null) {
+                val contents = M3UParser.parse(m3uData, "")
+                loadedCategories[categoryName] = contents
+                contents
+            } else {
+                emptyList()
+            }
         }
+    }
 
-        val categories = allContent
-            .groupBy { it.category }
-            .map { (name, contents) -> Category(name, contents) }
-            .sortedByDescending { it.contents.size }
+    suspend fun getHomeCategories(isPremium: Boolean): List<Category> {
+        val index = loadIndex()
+        if (index.isEmpty()) return emptyList()
 
-        cachedCategories = categories
-        return categories
+        val priorityCategories = listOf("Now Playing", "Popular")
+        val priorityInfos = priorityCategories.mapNotNull { name -> index.find { it.name == name } }
+        val otherInfos = index.filter { it.name !in priorityCategories }.take(4)
+        val toLoad = priorityInfos + otherInfos
+
+        return withContext(Dispatchers.IO) {
+            coroutineScope {
+                toLoad.map { info ->
+                    async {
+                        val contents = getCategoryContent(info.name)
+                        Category(name = info.name, contents = contents, totalCount = info.count)
+                    }
+                }.awaitAll()
+            }
+        }.filter { it.contents.isNotEmpty() }
     }
 
     suspend fun getCategoriesPaginated(page: Int, isPremium: Boolean): List<Category> {
-        val categories = getCategories()
-        if (categories.isEmpty()) return emptyList()
+        val index = loadIndex()
+        if (index.isEmpty()) return emptyList()
 
-        if (isPremium) {
-            val pageSize = Constants.PAGE_SIZE
-            return categories.map { category ->
-                val start = page * pageSize
-                val end = minOf(start + pageSize, category.contents.size)
-                if (start >= category.contents.size) {
-                    category.copy(contents = emptyList())
-                } else {
-                    category.copy(contents = category.contents.subList(start, end))
-                }
-            }.filter { it.contents.isNotEmpty() }
-        } else {
-            // Free users: show first FREE_CONTENT_LIMIT items spread across categories
-            // No pagination needed — just return all free content on page 0
-            if (page > 0) return emptyList()
-            return getFreeCategories()
-        }
+        val pageSize = 4
+        val start = page * pageSize
+        if (start >= index.size) return emptyList()
+        val end = minOf(start + pageSize, index.size)
+        val pageInfos = index.subList(start, end)
+
+        return withContext(Dispatchers.IO) {
+            coroutineScope {
+                pageInfos.map { info ->
+                    async {
+                        val contents = getCategoryContent(info.name)
+                        val displayContents = if (isPremium) {
+                            contents
+                        } else {
+                            contents.take(Constants.FREE_CONTENT_LIMIT / maxOf(pageInfos.size, 1))
+                        }
+                        Category(name = info.name, contents = displayContents, totalCount = info.count)
+                    }
+                }.awaitAll()
+            }
+        }.filter { it.contents.isNotEmpty() }
     }
 
-    private suspend fun getFreeCategories(): List<Category> {
-        val categories = getCategories()
-        if (categories.isEmpty()) return emptyList()
-        val limit = Constants.FREE_CONTENT_LIMIT
-        val perCategory = maxOf(2, limit / maxOf(categories.size, 1))
-        var totalAdded = 0
+    suspend fun searchContent(query: String, isPremium: Boolean): List<Content> {
+        val index = loadIndex()
+        if (index.isEmpty()) return emptyList()
 
-        return categories.mapNotNull { category ->
-            if (totalAdded >= limit) return@mapNotNull null
-            val take = minOf(perCategory, limit - totalAdded, category.contents.size)
-            totalAdded += take
-            if (take > 0) category.copy(contents = category.contents.take(take)) else null
+        val lowerQuery = query.lowercase()
+        val results = mutableListOf<Content>()
+
+        return withContext(Dispatchers.IO) {
+            for (info in index) {
+                val contents = getCategoryContent(info.name)
+                val matches = contents.filter { content ->
+                    content.title.lowercase().contains(lowerQuery) ||
+                        content.category.lowercase().contains(lowerQuery) ||
+                        content.language.lowercase().contains(lowerQuery) ||
+                        content.year.contains(lowerQuery)
+                }
+                results.addAll(matches)
+                if (results.size >= 100) break
+            }
+
+            if (isPremium) results.take(100) else results.take(Constants.FREE_CONTENT_LIMIT)
         }
     }
 
     fun isContentAccessible(content: Content, isPremium: Boolean): Boolean {
         if (isPremium) return true
-        val freeIds = cachedCategories?.let { categories ->
-            val limit = Constants.FREE_CONTENT_LIMIT
-            val perCategory = maxOf(2, limit / maxOf(categories.size, 1))
-            var totalAdded = 0
-            categories.flatMap { cat ->
-                val take = minOf(perCategory, limit - totalAdded, cat.contents.size)
-                totalAdded += take
-                cat.contents.take(take).map { it.id }
-            }
-        } ?: return false
+        val categoryContents = loadedCategories[content.category] ?: return false
+        val freeLimit = Constants.FREE_CONTENT_LIMIT / maxOf(loadedCategories.size, 1)
+        val freeIds = categoryContents.take(maxOf(freeLimit, 2)).map { it.id }
         return content.id in freeIds
     }
 
-    suspend fun searchContent(query: String, isPremium: Boolean): List<Content> {
-        val allContent = getAllContent()
-        val lowerQuery = query.lowercase()
-        val results = allContent.filter { content ->
-            content.title.lowercase().contains(lowerQuery) ||
-                content.category.lowercase().contains(lowerQuery) ||
-                content.language.lowercase().contains(lowerQuery) ||
-                content.year.contains(lowerQuery)
-        }
-
-        return if (isPremium) results else results.take(Constants.FREE_CONTENT_LIMIT)
-    }
-
     fun clearCache() {
-        cachedContent = null
-        cachedCategories = null
-        cacheTime = 0L
+        categoryIndex = null
+        loadedCategories.clear()
     }
 
-    private fun fetchM3U(url: String): String? {
+    private fun fetchUrl(url: String): String? {
         return try {
             val request = Request.Builder().url(url).build()
             val response = client.newCall(request).execute()
@@ -186,5 +193,22 @@ class ContentRepository @Inject constructor(
         } catch (e: Exception) {
             null
         }
+    }
+
+    private fun parseIndex(json: String): List<CategoryInfo> {
+        val obj = JSONObject(json)
+        val categories = obj.getJSONArray("categories")
+        val list = mutableListOf<CategoryInfo>()
+        for (i in 0 until categories.length()) {
+            val cat = categories.getJSONObject(i)
+            list.add(
+                CategoryInfo(
+                    name = cat.getString("name"),
+                    file = cat.getString("file"),
+                    count = cat.getInt("count")
+                )
+            )
+        }
+        return list
     }
 }
