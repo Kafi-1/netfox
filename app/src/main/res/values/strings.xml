@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NetFox</string>
+
+    <!-- Login -->
+    <string name="login_title">Sign In</string>
+    <string name="hint_email">Email</string>
+    <string name="hint_pin">PIN</string>
+    <string name="btn_sign_in">Sign In</string>
+    <string name="btn_signing_in">Signing In…</string>
+    <string name="error_empty_email">Please enter your email</string>
+    <string name="error_empty_pin">Please enter your PIN</string>
+    <string name="error_invalid_credentials">Invalid email or PIN</string>
+    <string name="error_device_limit">Device limit reached. Remove a device to continue.</string>
+    <string name="error_no_internet">No internet connection</string>
+
+    <!-- Home -->
+    <string name="now_playing">Now Playing</string>
+    <string name="popular">Popular</string>
+    <string name="trending">Trending</string>
+    <string name="latest">Latest</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_search">Search</string>
+    <string name="nav_downloads">Downloads</string>
+    <string name="nav_coming_soon">New &amp; Hot</string>
+    <string name="nav_profile">Profile</string>
+
+    <!-- Detail -->
+    <string name="btn_play">Play</string>
+    <string name="btn_my_list">My List</string>
+    <string name="btn_download">Download</string>
+    <string name="quality_badge">HD</string>
+
+    <!-- Subscription -->
+    <string name="subscribe_title">Upgrade to Premium</string>
+    <string name="subscribe_desc">Unlock all 27,000+ movies, series, and shows in Full HD quality.</string>
+    <string name="btn_subscribe">Subscribe Now</string>
+    <string name="free_badge">FREE</string>
+    <string name="premium_badge">PREMIUM</string>
+
+    <!-- Search -->
+    <string name="hint_search">Search movies, series, anime…</string>
+    <string name="no_results">No results found</string>
+
+    <!-- Profile -->
+    <string name="btn_logout">Sign Out</string>
+    <string name="plan_free">Free Plan</string>
+    <string name="plan_premium">Premium Plan</string>
+    <string name="btn_privacy">Privacy Policy</string>
+    <string name="btn_support">Help &amp; Support</string>
+    <string name="btn_payment">Payment &amp; Plans</string>
+
+    <!-- Player -->
+    <string name="loading_content">Loading…</string>
+    <string name="player_speed">Speed</string>
+    <string name="player_subtitle">Subtitle</string>
+    <string name="player_lock">Lock</string>
+
+    <!-- Ads -->
+    <string name="ad_title">Ad</string>
+    <string name="ad_skip">Skip in %d seconds</string>
+    <string name="ad_demo_text">This is a demo advertisement.\nPremium users don\'t see ads.</string>
+
+    <!-- Downloads -->
+    <string name="no_downloads">No downloads yet</string>
+    <string name="download_started">Download started</string>
+    <string name="download_complete">Download complete</string>
+</resources>

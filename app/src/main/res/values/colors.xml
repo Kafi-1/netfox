@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="netflix_black">#FF000000</color>
+    <color name="netflix_dark">#FF141414</color>
+    <color name="netflix_dark_gray">#FF1F1F1F</color>
+    <color name="netflix_gray">#FF2D2D2D</color>
+    <color name="netflix_light_gray">#FF808080</color>
+    <color name="netflix_red">#FFE50914</color>
+    <color name="netflix_red_dark">#FFB20710</color>
+    <color name="netflix_white">#FFFFFFFF</color>
+    <color name="netflix_text_secondary">#FFB3B3B3</color>
+    <color name="netflix_card_bg">#FF1A1A1A</color>
+    <color name="netflix_overlay">#99000000</color>
+    <color name="netflix_gold">#FFFFD700</color>
+    <color name="shimmer_base">#FF1A1A1A</color>
+    <color name="shimmer_highlight">#FF2D2D2D</color>
+    <color name="shimmer_glow">#33E50914</color>
+</resources>
