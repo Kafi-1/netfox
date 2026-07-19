@@ -1,0 +1,338 @@
+{
+  "lastUpdated": "",
+  "totalItems": 27636,
+  "totalFiles": 66,
+  "maxPerFile": 500,
+  "categories": [
+    {
+      "name": "Now Playing",
+      "file": "now_playing.m3u",
+      "count": 292
+    },
+    {
+      "name": "Popular",
+      "file": "popular.m3u",
+      "count": 213
+    },
+    {
+      "name": "Movies - English Part 1",
+      "file": "movies_english_part_1.m3u",
+      "count": 500
+    },
+    {
+      "name": "Movies - English Part 2",
+      "file": "movies_english_part_2.m3u",
+      "count": 500
+    },
+    {
+      "name": "Movies - English Part 3",
+      "file": "movies_english_part_3.m3u",
+      "count": 500
+    },
+    {
+      "name": "Movies - English Part 4",
+      "file": "movies_english_part_4.m3u",
+      "count": 500
+    },
+    {
+      "name": "Movies - English Part 5",
+      "file": "movies_english_part_5.m3u",
+      "count": 500
+    },
+    {
+      "name": "Movies - English Part 6",
+      "file": "movies_english_part_6.m3u",
+      "count": 500
+    },
+    {
+      "name": "Movies - English Part 7",
+      "file": "movies_english_part_7.m3u",
+      "count": 500
+    },
+    {
+      "name": "Movies - English Part 8",
+      "file": "movies_english_part_8.m3u",
+      "count": 500
+    },
+    {
+      "name": "Movies - English Part 9",
+      "file": "movies_english_part_9.m3u",
+      "count": 500
+    },
+    {
+      "name": "Movies - English Part 10",
+      "file": "movies_english_part_10.m3u",
+      "count": 500
+    },
+    {
+      "name": "Movies - English Part 11",
+      "file": "movies_english_part_11.m3u",
+      "count": 500
+    },
+    {
+      "name": "Movies - English Part 12",
+      "file": "movies_english_part_12.m3u",
+      "count": 500
+    },
+    {
+      "name": "Movies - English Part 13",
+      "file": "movies_english_part_13.m3u",
+      "count": 500
+    },
+    {
+      "name": "Movies - English Part 14",
+      "file": "movies_english_part_14.m3u",
+      "count": 500
+    },
+    {
+      "name": "Movies - English Part 15",
+      "file": "movies_english_part_15.m3u",
+      "count": 500
+    },
+    {
+      "name": "Movies - English Part 16",
+      "file": "movies_english_part_16.m3u",
+      "count": 500
+    },
+    {
+      "name": "Movies - English Part 17",
+      "file": "movies_english_part_17.m3u",
+      "count": 500
+    },
+    {
+      "name": "Movies - English Part 18",
+      "file": "movies_english_part_18.m3u",
+      "count": 500
+    },
+    {
+      "name": "Movies - English Part 19",
+      "file": "movies_english_part_19.m3u",
+      "count": 407
+    },
+    {
+      "name": "Movies - Hindi Part 1",
+      "file": "movies_hindi_part_1.m3u",
+      "count": 500
+    },
+    {
+      "name": "Movies - Hindi Part 2",
+      "file": "movies_hindi_part_2.m3u",
+      "count": 500
+    },
+    {
+      "name": "Movies - Hindi Part 3",
+      "file": "movies_hindi_part_3.m3u",
+      "count": 500
+    },
+    {
+      "name": "Movies - Hindi Part 4",
+      "file": "movies_hindi_part_4.m3u",
+      "count": 500
+    },
+    {
+      "name": "Movies - Hindi Part 5",
+      "file": "movies_hindi_part_5.m3u",
+      "count": 500
+    },
+    {
+      "name": "Movies - Hindi Part 6",
+      "file": "movies_hindi_part_6.m3u",
+      "count": 500
+    },
+    {
+      "name": "Movies - Hindi Part 7",
+      "file": "movies_hindi_part_7.m3u",
+      "count": 500
+    },
+    {
+      "name": "Movies - Hindi Part 8",
+      "file": "movies_hindi_part_8.m3u",
+      "count": 500
+    },
+    {
+      "name": "Movies - Hindi Part 9",
+      "file": "movies_hindi_part_9.m3u",
+      "count": 500
+    },
+    {
+      "name": "Movies - Hindi Part 10",
+      "file": "movies_hindi_part_10.m3u",
+      "count": 325
+    },
+    {
+      "name": "Movies - Dual Part 1",
+      "file": "movies_dual_part_1.m3u",
+      "count": 500
+    },
+    {
+      "name": "Movies - Dual Part 2",
+      "file": "movies_dual_part_2.m3u",
+      "count": 500
+    },
+    {
+      "name": "Movies - Dual Part 3",
+      "file": "movies_dual_part_3.m3u",
+      "count": 500
+    },
+    {
+      "name": "Movies - Dual Part 4",
+      "file": "movies_dual_part_4.m3u",
+      "count": 500
+    },
+    {
+      "name": "Movies - Dual Part 5",
+      "file": "movies_dual_part_5.m3u",
+      "count": 500
+    },
+    {
+      "name": "Movies - Dual Part 6",
+      "file": "movies_dual_part_6.m3u",
+      "count": 500
+    },
+    {
+      "name": "Movies - Dual Part 7",
+      "file": "movies_dual_part_7.m3u",
+      "count": 476
+    },
+    {
+      "name": "Movies - Bengali Part 1",
+      "file": "movies_bengali_part_1.m3u",
+      "count": 500
+    },
+    {
+      "name": "Movies - Bengali Part 2",
+      "file": "movies_bengali_part_2.m3u",
+      "count": 500
+    },
+    {
+      "name": "Movies - Bengali Part 3",
+      "file": "movies_bengali_part_3.m3u",
+      "count": 500
+    },
+    {
+      "name": "Movies - Bengali Part 4",
+      "file": "movies_bengali_part_4.m3u",
+      "count": 500
+    },
+    {
+      "name": "Movies - Bengali Part 5",
+      "file": "movies_bengali_part_5.m3u",
+      "count": 188
+    },
+    {
+      "name": "Movies - Tamil",
+      "file": "movies_tamil.m3u",
+      "count": 112
+    },
+    {
+      "name": "Movies - Telugu",
+      "file": "movies_telugu.m3u",
+      "count": 84
+    },
+    {
+      "name": "Movies - Multi",
+      "file": "movies_multi.m3u",
+      "count": 61
+    },
+    {
+      "name": "Series - English Part 1",
+      "file": "series_english_part_1.m3u",
+      "count": 500
+    },
+    {
+      "name": "Series - English Part 2",
+      "file": "series_english_part_2.m3u",
+      "count": 500
+    },
+    {
+      "name": "Series - English Part 3",
+      "file": "series_english_part_3.m3u",
+      "count": 500
+    },
+    {
+      "name": "Series - English Part 4",
+      "file": "series_english_part_4.m3u",
+      "count": 500
+    },
+    {
+      "name": "Series - English Part 5",
+      "file": "series_english_part_5.m3u",
+      "count": 500
+    },
+    {
+      "name": "Series - English Part 6",
+      "file": "series_english_part_6.m3u",
+      "count": 500
+    },
+    {
+      "name": "Series - English Part 7",
+      "file": "series_english_part_7.m3u",
+      "count": 16
+    },
+    {
+      "name": "Series - Hindi Part 1",
+      "file": "series_hindi_part_1.m3u",
+      "count": 500
+    },
+    {
+      "name": "Series - Hindi Part 2",
+      "file": "series_hindi_part_2.m3u",
+      "count": 500
+    },
+    {
+      "name": "Series - Hindi Part 3",
+      "file": "series_hindi_part_3.m3u",
+      "count": 28
+    },
+    {
+      "name": "Series - Dual Part 1",
+      "file": "series_dual_part_1.m3u",
+      "count": 500
+    },
+    {
+      "name": "Series - Dual Part 2",
+      "file": "series_dual_part_2.m3u",
+      "count": 466
+    },
+    {
+      "name": "Series - Bengali Part 1",
+      "file": "series_bengali_part_1.m3u",
+      "count": 500
+    },
+    {
+      "name": "Series - Bengali Part 2",
+      "file": "series_bengali_part_2.m3u",
+      "count": 292
+    },
+    {
+      "name": "Series - Multi",
+      "file": "series_multi.m3u",
+      "count": 23
+    },
+    {
+      "name": "Series - Tamil",
+      "file": "series_tamil.m3u",
+      "count": 1
+    },
+    {
+      "name": "Documentary",
+      "file": "documentary.m3u",
+      "count": 483
+    },
+    {
+      "name": "TV Shows",
+      "file": "tv_shows.m3u",
+      "count": 439
+    },
+    {
+      "name": "Music",
+      "file": "music.m3u",
+      "count": 384
+    },
+    {
+      "name": "Animation",
+      "file": "animation.m3u",
+      "count": 351
+    }
+  ]
+}
