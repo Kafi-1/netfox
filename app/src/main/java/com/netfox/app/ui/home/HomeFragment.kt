@@ -103,12 +103,17 @@ class HomeFragment : Fragment() {
         }
 
         viewModel.error.observe(viewLifecycleOwner) { error ->
-            if (error != null) {
+            if (error != null && viewModel.categories.value.isNullOrEmpty()) {
+                // Only show full error screen if there's no data at all
                 binding.errorLayout.visibility = View.VISIBLE
                 binding.tvError.text = error
                 binding.btnRetry.setOnClickListener { viewModel.refresh() }
             } else {
                 binding.errorLayout.visibility = View.GONE
+                // Show error as toast if there's data but also an error
+                if (error != null) {
+                    Toast.makeText(context, error, Toast.LENGTH_LONG).show()
+                }
             }
         }
 

@@ -47,6 +47,7 @@ class HomeViewModel @Inject constructor(
             _isLoading.value = true
             _error.value = null
             currentPage = 0
+            hasMoreData = true
             loadedCategories.clear()
 
             try {
@@ -55,17 +56,17 @@ class HomeViewModel @Inject constructor(
                 loadedCategories.addAll(categories)
                 _categories.value = loadedCategories.toList()
 
-                // Check for errors from repo (e.g. offline fallback)
                 contentRepository.getLastError()?.let { _error.value = it }
 
-                // Hero banner = Now Playing
+                // Hero banner
                 val allCategories = contentRepository.getCategories()
                 val nowPlaying = allCategories.find { it.name == "Now Playing" }
                 _heroContent.value = nowPlaying?.contents?.take(10)
                     ?: allCategories.firstOrNull()?.contents?.take(10)
                     ?: emptyList()
 
-                hasMoreData = categories.isNotEmpty()
+                // Free users get all content on page 0, no more pages
+                hasMoreData = isPremium && categories.isNotEmpty()
             } catch (e: Exception) {
                 _error.value = "Failed to load content. Check your connection."
             } finally {
@@ -88,7 +89,6 @@ class HomeViewModel @Inject constructor(
                 if (newCategories.isEmpty()) {
                     hasMoreData = false
                 } else {
-                    // Merge new content into existing categories
                     for (newCat in newCategories) {
                         val existingIndex = loadedCategories.indexOfFirst { it.name == newCat.name }
                         if (existingIndex != -1) {

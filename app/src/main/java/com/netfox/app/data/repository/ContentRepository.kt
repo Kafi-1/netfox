@@ -9,6 +9,8 @@ import com.netfox.app.util.Constants
 import com.netfox.app.util.NetworkUtil
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -22,14 +24,14 @@ class ContentRepository @Inject constructor(
 ) {
 
     private val client = OkHttpClient.Builder()
-        .connectTimeout(30, TimeUnit.SECONDS)
-        .readTimeout(60, TimeUnit.SECONDS)
+        .connectTimeout(15, TimeUnit.SECONDS)
+        .readTimeout(30, TimeUnit.SECONDS)
         .build()
 
     private var cachedContent: List<Content>? = null
     private var cachedCategories: List<Category>? = null
     private var cacheTime = 0L
-    private val cacheTtl = 30 * 60 * 1000L // 30 minutes
+    private val cacheTtl = 30 * 60 * 1000L
 
     private var lastError: String? = null
 
@@ -44,14 +46,17 @@ class ContentRepository @Inject constructor(
             val allContent = mutableListOf<Content>()
             lastError = null
 
-            val plexResult = fetchM3U(Constants.PLEX_M3U_URL)
-            val fibResult = fetchM3U(Constants.FIBWATCH_M3U_URL)
+            // Fetch both M3U sources in parallel
+            val (plexResult, fibResult) = coroutineScope {
+                val plex = async { fetchM3U(Constants.PLEX_M3U_URL) }
+                val fib = async { fetchM3U(Constants.FIBWATCH_M3U_URL) }
+                Pair(plex.await(), fib.await())
+            }
 
             plexResult?.let { allContent.addAll(M3UParser.parse(it, "plex")) }
             fibResult?.let { allContent.addAll(M3UParser.parse(it, "fibwatch")) }
 
             if (allContent.isEmpty()) {
-                // Both sources failed — try offline cache
                 if (!NetworkUtil.isConnected(context)) {
                     lastError = "No internet connection. Showing cached content."
                 } else {
@@ -71,11 +76,11 @@ class ContentRepository @Inject constructor(
             cachedContent = allContent
             cacheTime = System.currentTimeMillis()
 
-            // Save to offline cache for later
             val categories = allContent
                 .groupBy { it.category }
                 .map { (name, contents) -> Category(name, contents) }
                 .sortedByDescending { it.contents.size }
+            cachedCategories = categories
             ContentCacheManager.saveCategories(context, categories)
 
             allContent
@@ -103,9 +108,10 @@ class ContentRepository @Inject constructor(
 
     suspend fun getCategoriesPaginated(page: Int, isPremium: Boolean): List<Category> {
         val categories = getCategories()
-        val pageSize = Constants.PAGE_SIZE
+        if (categories.isEmpty()) return emptyList()
 
         if (isPremium) {
+            val pageSize = Constants.PAGE_SIZE
             return categories.map { category ->
                 val start = page * pageSize
                 val end = minOf(start + pageSize, category.contents.size)
@@ -116,23 +122,18 @@ class ContentRepository @Inject constructor(
                 }
             }.filter { it.contents.isNotEmpty() }
         } else {
-            val freeCategories = getFreeCategories()
-            return freeCategories.map { category ->
-                val start = page * pageSize
-                val end = minOf(start + pageSize, category.contents.size)
-                if (start >= category.contents.size) {
-                    category.copy(contents = emptyList())
-                } else {
-                    category.copy(contents = category.contents.subList(start, end))
-                }
-            }.filter { it.contents.isNotEmpty() }
+            // Free users: show first FREE_CONTENT_LIMIT items spread across categories
+            // No pagination needed — just return all free content on page 0
+            if (page > 0) return emptyList()
+            return getFreeCategories()
         }
     }
 
     private suspend fun getFreeCategories(): List<Category> {
         val categories = getCategories()
+        if (categories.isEmpty()) return emptyList()
         val limit = Constants.FREE_CONTENT_LIMIT
-        val perCategory = maxOf(2, limit / categories.size)
+        val perCategory = maxOf(2, limit / maxOf(categories.size, 1))
         var totalAdded = 0
 
         return categories.mapNotNull { category ->
@@ -145,8 +146,15 @@ class ContentRepository @Inject constructor(
 
     fun isContentAccessible(content: Content, isPremium: Boolean): Boolean {
         if (isPremium) return true
-        val freeIds = cachedCategories?.flatMap { cat ->
-            cat.contents.take(3).map { it.id }
+        val freeIds = cachedCategories?.let { categories ->
+            val limit = Constants.FREE_CONTENT_LIMIT
+            val perCategory = maxOf(2, limit / maxOf(categories.size, 1))
+            var totalAdded = 0
+            categories.flatMap { cat ->
+                val take = minOf(perCategory, limit - totalAdded, cat.contents.size)
+                totalAdded += take
+                cat.contents.take(take).map { it.id }
+            }
         } ?: return false
         return content.id in freeIds
     }

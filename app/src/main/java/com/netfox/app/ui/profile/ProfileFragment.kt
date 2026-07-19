@@ -110,6 +110,8 @@ class ProfileFragment : Fragment() {
                     PrefsManager.saveUserEmail(requireContext(), result.user.email)
                     Toast.makeText(requireContext(), "Welcome, ${result.user.name}!", Toast.LENGTH_SHORT).show()
                     updateUI()
+                    // Notify HomeActivity to refresh content with new plan
+                    activity?.recreate()
                 }
                 is AuthResult.InvalidCredentials -> {
                     binding.tvLoginError.text = getString(R.string.error_invalid_credentials)
@@ -132,6 +134,7 @@ class ProfileFragment : Fragment() {
         PrefsManager.logout(requireContext())
         Toast.makeText(requireContext(), "Signed out", Toast.LENGTH_SHORT).show()
         updateUI()
+        activity?.recreate()
     }
 
     override fun onDestroyView() {

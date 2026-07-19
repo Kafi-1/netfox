@@ -41,8 +41,17 @@ class InfoPageActivity : AppCompatActivity() {
             .addOnSuccessListener { doc ->
                 binding.progressBar.visibility = View.GONE
                 if (doc.exists()) {
-                    binding.tvPageTitle.text = doc.getString("title") ?: ""
-                    binding.tvPageContent.text = doc.getString("content") ?: ""
+                    val title = doc.getString("title")
+                    val content = doc.getString("content")
+
+                    // If Firebase doc has empty content, use defaults
+                    if (title.isNullOrBlank() || content.isNullOrBlank()) {
+                        showDefaultContent(pageId)
+                        return@addOnSuccessListener
+                    }
+
+                    binding.tvPageTitle.text = title
+                    binding.tvPageContent.text = content
 
                     // Show extra fields for support page
                     val email = doc.getString("email")
