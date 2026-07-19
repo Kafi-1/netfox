@@ -160,7 +160,7 @@ class HomeFragment : Fragment() {
                 if (_binding == null) return
                 currentHeroPage = (currentHeroPage + 1) % pageCount
                 binding.heroPager.setCurrentItem(currentHeroPage, true)
-                binding.tvHeroTitle.text = heroAdapter.getItem(currentHeroPage)?.title ?: ""
+                binding.tvHeroTitle.text = heroAdapter.getItemOrNull(currentHeroPage)?.title ?: ""
                 autoScrollHandler.postDelayed(this, 5000)
             }
         }

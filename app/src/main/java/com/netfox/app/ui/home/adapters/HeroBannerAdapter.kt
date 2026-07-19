@@ -17,10 +17,6 @@ class HeroBannerAdapter(
     private val onItemClick: (Content) -> Unit
 ) : ListAdapter<Content, HeroBannerAdapter.ViewHolder>(DiffCallback()) {
 
-    override fun getItem(position: Int): Content {
-        return currentList[position]
-    }
-
     fun getItemOrNull(position: Int): Content? {
         return if (position in 0 until itemCount) currentList[position] else null
     }
