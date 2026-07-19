@@ -17,7 +17,11 @@ class HeroBannerAdapter(
     private val onItemClick: (Content) -> Unit
 ) : ListAdapter<Content, HeroBannerAdapter.ViewHolder>(DiffCallback()) {
 
-    fun getItem(position: Int): Content? {
+    override fun getItem(position: Int): Content {
+        return currentList[position]
+    }
+
+    fun getItemOrNull(position: Int): Content? {
         return if (position in 0 until itemCount) currentList[position] else null
     }
 
@@ -27,7 +31,7 @@ class HeroBannerAdapter(
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        holder.bind(getItem(position) ?: return)
+        holder.bind(getItem(position))
     }
 
     inner class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
