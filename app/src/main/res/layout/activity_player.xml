@@ -397,7 +397,7 @@
         android:id="@+id/btnLockOverlay"
         android:layout_width="48dp"
         android:layout_height="48dp"
-        android:layout_gravity="center_start"
+        android:layout_gravity="start|center_vertical"
         android:layout_marginStart="16dp"
         android:background="@drawable/bg_player_circle_btn"
         android:contentDescription="Unlock controls"
