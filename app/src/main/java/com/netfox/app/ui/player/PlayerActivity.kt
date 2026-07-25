@@ -91,6 +91,8 @@ class PlayerActivity : AppCompatActivity() {
     private val aspectRatioModes = arrayOf("Fit", "Fill", "16:9", "4:3")
 
     private var subtitlesEnabled = true
+    private var wasPlayingBeforePause = false
+    private var isActivityDestroyed = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -357,7 +359,7 @@ class PlayerActivity : AppCompatActivity() {
                         val screenWidth = binding.playerView.width
                         val seekDelta = (dx / screenWidth * 120000).toLong()
                         val duration = player?.duration ?: 0
-                        if (duration > 0) {
+                        if (duration > 0 && screenWidth > 0) {
                             val newPos = (swipeStartPosition + seekDelta).coerceIn(0, duration)
                             player?.seekTo(newPos)
                         }
@@ -536,6 +538,7 @@ class PlayerActivity : AppCompatActivity() {
 
     private val progressRunnable = object : Runnable {
         override fun run() {
+            if (isActivityDestroyed) return
             player?.let { p ->
                 if (p.duration > 0) {
                     val position = p.currentPosition
@@ -590,7 +593,9 @@ class PlayerActivity : AppCompatActivity() {
 
     private fun seekBy(millis: Long) {
         player?.let {
-            val newPos = (it.currentPosition + millis).coerceIn(0, it.duration)
+            val duration = it.duration
+            if (duration <= 0) return
+            val newPos = (it.currentPosition + millis).coerceIn(0, duration)
             it.seekTo(newPos)
         }
     }
@@ -921,9 +926,10 @@ class PlayerActivity : AppCompatActivity() {
     // ── Playback ──
 
     private fun startPlayback() {
-        val streamUrl = content?.streamUrl ?: run { finish(); return }
+        val streamUrl = content?.streamUrl
+        if (streamUrl.isNullOrEmpty()) { finish(); return }
 
-        val loadControl = DefaultLoadControl.Builder()
+        try {        val loadControl = DefaultLoadControl.Builder()
             .setBufferDurationsMs(2500, 50000, 1500, 3000)
             .build()
 
@@ -1018,6 +1024,14 @@ class PlayerActivity : AppCompatActivity() {
                     }
                 })
             }
+        } catch (e: Exception) {
+            binding.tvPlayerError.visibility = View.VISIBLE
+            binding.tvPlayerError.text = "Failed to start playback. Tap to retry."
+            binding.tvPlayerError.setOnClickListener {
+                binding.tvPlayerError.visibility = View.GONE
+                startPlayback()
+            }
+        }
     }
 
     private fun buildMediaItem(url: String): MediaItem {
@@ -1083,24 +1097,43 @@ class PlayerActivity : AppCompatActivity() {
 
     override fun onPause() {
         super.onPause()
-        stopProgressUpdate()
-        cancelAutoHide()
-        saveWatchProgress()
-        player?.pause()
+        val inPiP = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && isInPictureInPictureMode
+        if (!inPiP) {
+            wasPlayingBeforePause = player?.isPlaying == true
+            stopProgressUpdate()
+            cancelAutoHide()
+            saveWatchProgress()
+            player?.pause()
+        }
     }
 
     override fun onResume() {
         super.onResume()
         hideSystemUI()
-        player?.play()
+        if (wasPlayingBeforePause && player != null) {
+            player?.play()
+            startProgressUpdate()
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        val inPiP = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && isInPictureInPictureMode
+        if (inPiP) {
+            stopProgressUpdate()
+            cancelAutoHide()
+            saveWatchProgress()
+            player?.pause()
+        }
     }
 
     override fun onDestroy() {
-        super.onDestroy()
+        isActivityDestroyed = true
         stopProgressUpdate()
         cancelAutoHide()
         saveWatchProgress()
         player?.release()
         player = null
+        super.onDestroy()
     }
 }

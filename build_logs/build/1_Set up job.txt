@@ -1,0 +1,33 @@
+﻿2026-07-25T05:52:40.1613838Z Current runner version: '2.336.0'
+2026-07-25T05:52:40.1640215Z ##[group]Runner Image Provisioner
+2026-07-25T05:52:40.1641261Z Hosted Compute Agent
+2026-07-25T05:52:40.1641906Z Version: 20260707.563
+2026-07-25T05:52:40.1642636Z Commit: 02667638d2b423fbc733a8e32a88b44996a3ba6e
+2026-07-25T05:52:40.1643403Z Build Date: 2026-07-07T19:33:50Z
+2026-07-25T05:52:40.1644268Z Worker ID: {8d78b0ee-ae87-4961-b322-183d8cc47c40}
+2026-07-25T05:52:40.1644995Z Azure Region: westus
+2026-07-25T05:52:40.1645830Z ##[endgroup]
+2026-07-25T05:52:40.1647452Z ##[group]Operating System
+2026-07-25T05:52:40.1648125Z Ubuntu
+2026-07-25T05:52:40.1648714Z 24.04.4
+2026-07-25T05:52:40.1649293Z LTS
+2026-07-25T05:52:40.1649809Z ##[endgroup]
+2026-07-25T05:52:40.1650406Z ##[group]Runner Image
+2026-07-25T05:52:40.1651010Z Image: ubuntu-24.04
+2026-07-25T05:52:40.1651562Z Version: 20260720.247.2
+2026-07-25T05:52:40.1652729Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20260720.247/images/ubuntu/Ubuntu2404-Readme.md
+2026-07-25T05:52:40.1654502Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20260720.247
+2026-07-25T05:52:40.1655727Z ##[endgroup]
+2026-07-25T05:52:40.1657045Z ##[group]GITHUB_TOKEN Permissions
+2026-07-25T05:52:40.1658991Z Contents: read
+2026-07-25T05:52:40.1659669Z Metadata: read
+2026-07-25T05:52:40.1660331Z Packages: read
+2026-07-25T05:52:40.1660901Z ##[endgroup]
+2026-07-25T05:52:40.1663385Z Secret source: Actions
+2026-07-25T05:52:40.1664629Z Prepare workflow directory
+2026-07-25T05:52:40.2069338Z Prepare all required actions
+2026-07-25T05:52:40.2115123Z Getting action download info
+2026-07-25T05:52:40.5514734Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-07-25T05:52:41.0048350Z Download action repository 'actions/setup-java@v4' (SHA:c1e323688fd81a25caa38c78aa6df2d33d3e20d9)
+2026-07-25T05:52:41.6698656Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-07-25T05:52:42.1449900Z Complete job name: build

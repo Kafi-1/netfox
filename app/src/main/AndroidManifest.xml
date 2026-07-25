@@ -61,7 +61,7 @@
         <activity
             android:name=".ui.player.PlayerActivity"
             android:screenOrientation="landscape"
-            android:configChanges="orientation|screenSize|smallestScreenSize|keyboardHidden"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|uiMode|keyboardHidden"
             android:theme="@style/Theme.NetFox.Player"
             android:supportsPictureInPicture="true"
             android:launchMode="singleTop" />
