@@ -41,8 +41,26 @@ object PrefsManager {
     fun isLoggedIn(context: Context): Boolean =
         getUserId(context) != null
 
-    fun isPremium(context: Context): Boolean =
-        getUserPlan(context) == Constants.PLAN_PREMIUM
+    fun saveExpiryDate(context: Context, expiry: String) {
+        prefs(context).edit().putString(Constants.PREF_EXPIRY_DATE, expiry).apply()
+    }
+
+    fun getExpiryDate(context: Context): String =
+        prefs(context).getString(Constants.PREF_EXPIRY_DATE, "") ?: ""
+
+    fun isPremium(context: Context): Boolean {
+        val plan = getUserPlan(context)
+        if (plan != Constants.PLAN_PREMIUM) return false
+        val expiry = getExpiryDate(context)
+        if (expiry.isBlank()) return true
+        return try {
+            val sdf = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+            val expiryDate = sdf.parse(expiry)
+            expiryDate != null && expiryDate.after(java.util.Date())
+        } catch (_: Exception) {
+            true
+        }
+    }
 
     fun getDeviceId(context: Context): String {
         val existing = prefs(context).getString(Constants.PREF_DEVICE_ID, null)

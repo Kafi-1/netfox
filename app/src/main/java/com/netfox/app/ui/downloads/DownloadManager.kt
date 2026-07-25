@@ -77,9 +77,14 @@ object DownloadManager {
     }
 
     fun playOffline(context: Context, item: DownloadedItem) {
+        val content = Content(
+            id = item.id,
+            title = item.title,
+            posterUrl = item.posterUrl,
+            streamUrl = item.filePath
+        )
         val intent = Intent(context, PlayerActivity::class.java).apply {
-            putExtra("offline_path", item.filePath)
-            putExtra("title", item.title)
+            putExtra("content", content)
             putExtra("show_ad", false)
             putExtra("max_quality", "Offline")
         }

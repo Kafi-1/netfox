@@ -10,87 +10,108 @@
         android:id="@+id/playerView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        app:show_buffering="when_playing"
+        app:show_buffering="never"
         app:use_controller="false" />
 
-    <!-- Gesture Overlay (for double-tap detection) -->
+    <!-- Gesture Overlay -->
     <View
         android:id="@+id/gestureOverlay"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-    <!-- Seek Indicator (shows ⟪10s or 10s⟫) -->
+    <!-- Buffering Indicator -->
+    <ProgressBar
+        android:id="@+id/bufferingIndicator"
+        android:layout_width="52dp"
+        android:layout_height="52dp"
+        android:layout_gravity="center"
+        android:indeterminateTint="@color/netflix_red"
+        android:visibility="gone" />
+
+    <!-- Seek Indicator (center) -->
     <TextView
         android:id="@+id/tvSeekIndicator"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:background="@color/netflix_overlay"
-        android:paddingStart="24dp"
-        android:paddingEnd="24dp"
-        android:paddingTop="12dp"
-        android:paddingBottom="12dp"
+        android:background="@drawable/bg_seek_indicator"
         android:textColor="@color/netflix_white"
-        android:textSize="22sp"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:visibility="gone"
+        android:alpha="0" />
+
+    <!-- 2x Speed Indicator (shown during long press) -->
+    <TextView
+        android:id="@+id/tvSpeedIndicator"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginTop="80dp"
+        android:background="@drawable/bg_speed_indicator"
+        android:text="2x Speed"
+        android:textColor="@color/netflix_white"
+        android:textSize="14sp"
         android:textStyle="bold"
         android:visibility="gone" />
 
-    <!-- Top Bar -->
+    <!-- Top Bar with gradient -->
     <LinearLayout
         android:id="@+id/topBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="top"
-        android:background="@color/netflix_overlay"
+        android:background="@drawable/gradient_top_player"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="12dp">
+        android:paddingStart="8dp"
+        android:paddingEnd="12dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="24dp">
 
-        <TextView
+        <ImageButton
             android:id="@+id/btnBack"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/ripple_circle"
+            android:contentDescription="Back"
             android:padding="8dp"
-            android:text="←"
-            android:textColor="@color/netflix_white"
-            android:textSize="22sp" />
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_arrow_back" />
 
         <TextView
             android:id="@+id/tvTitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="4dp"
             android:ellipsize="end"
             android:maxLines="1"
             android:textColor="@color/netflix_white"
             android:textSize="16sp"
-            android:textStyle="bold" />
+            android:fontFamily="sans-serif-medium" />
 
         <!-- Quality Badge -->
         <TextView
             android:id="@+id/tvQualityBadge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_input_field"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp"
-            android:paddingTop="3dp"
-            android:paddingBottom="3dp"
+            android:background="@drawable/bg_quality_badge"
             android:textColor="@color/netflix_gold"
-            android:textSize="11sp"
-            android:textStyle="bold" />
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:layout_marginEnd="8dp" />
 
         <!-- PiP Button -->
-        <TextView
+        <ImageButton
             android:id="@+id/btnPip"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:padding="8dp"
-            android:text="⧉"
-            android:textColor="@color/netflix_white"
-            android:textSize="20sp" />
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="@drawable/ripple_circle"
+            android:contentDescription="Picture in Picture"
+            android:padding="6dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_pip" />
 
     </LinearLayout>
 
@@ -104,103 +125,204 @@
         android:orientation="horizontal">
 
         <!-- Rewind 10s -->
-        <TextView
+        <ImageButton
             android:id="@+id/btnRewind"
             android:layout_width="56dp"
             android:layout_height="56dp"
-            android:background="@color/netflix_overlay"
-            android:gravity="center"
-            android:text="⟪10"
-            android:textColor="@color/netflix_white"
-            android:textSize="18sp" />
+            android:background="@drawable/ripple_circle"
+            android:contentDescription="Rewind 10 seconds"
+            android:padding="12dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_replay_10" />
 
         <!-- Play/Pause -->
-        <TextView
+        <ImageButton
             android:id="@+id/btnPlayPause"
-            android:layout_width="64dp"
-            android:layout_height="64dp"
-            android:layout_marginStart="24dp"
-            android:layout_marginEnd="24dp"
-            android:background="@color/netflix_overlay"
-            android:gravity="center"
-            android:text="⏸"
-            android:textColor="@color/netflix_white"
-            android:textSize="28sp" />
+            android:layout_width="68dp"
+            android:layout_height="68dp"
+            android:layout_marginStart="32dp"
+            android:layout_marginEnd="32dp"
+            android:background="@drawable/bg_player_circle_btn"
+            android:contentDescription="Play or Pause"
+            android:padding="14dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_pause" />
 
         <!-- Forward 10s -->
-        <TextView
+        <ImageButton
             android:id="@+id/btnForward"
             android:layout_width="56dp"
             android:layout_height="56dp"
-            android:background="@color/netflix_overlay"
-            android:gravity="center"
-            android:text="10⟫"
-            android:textColor="@color/netflix_white"
-            android:textSize="18sp" />
+            android:background="@drawable/ripple_circle"
+            android:contentDescription="Forward 10 seconds"
+            android:padding="12dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_forward_10" />
 
     </LinearLayout>
 
-    <!-- Bottom Controls -->
+    <!-- Bottom Panel with TimeBar + Controls -->
     <LinearLayout
-        android:id="@+id/bottomControls"
+        android:id="@+id/bottomPanel"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
-        android:background="@color/netflix_overlay"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:padding="12dp">
+        android:background="@drawable/gradient_bottom_player"
+        android:orientation="vertical"
+        android:paddingTop="24dp"
+        android:paddingBottom="4dp">
 
-        <!-- Lock -->
-        <TextView
-            android:id="@+id/btnLock"
-            android:layout_width="wrap_content"
+        <!-- Time + TimeBar -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:padding="8dp"
-            android:text="🔓"
-            android:textSize="18sp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp">
 
-        <!-- Speed -->
-        <TextView
-            android:id="@+id/btnSpeed"
-            android:layout_width="wrap_content"
+            <TextView
+                android:id="@+id/tvCurrentTime"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="0:00"
+                android:textColor="@color/netflix_white"
+                android:textSize="12sp"
+                android:fontFamily="sans-serif-medium" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text=" / "
+                android:textColor="@color/netflix_text_secondary"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/tvDuration"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="0:00"
+                android:textColor="@color/netflix_text_secondary"
+                android:textSize="12sp"
+                android:fontFamily="sans-serif-medium" />
+
+        </LinearLayout>
+
+        <!-- Media3 DefaultTimeBar -->
+        <androidx.media3.ui.DefaultTimeBar
+            android:id="@+id/timeBar"
+            android:layout_width="match_parent"
+            android:layout_height="26dp"
+            android:layout_marginTop="-2dp"
+            app:played_color="@color/player_seekbar_played"
+            app:unplayed_color="@color/player_seekbar_unplayed"
+            app:buffered_color="@color/player_seekbar_buffered"
+            app:scrubber_color="@color/netflix_red"
+            app:scrubber_enabled_size="14dp"
+            app:scrubber_dragged_size="18dp"
+            app:scrubber_disabled_size="0dp"
+            app:bar_height="3dp"
+            app:touch_target_height="26dp" />
+
+        <!-- Bottom Controls Row -->
+        <LinearLayout
+            android:id="@+id/bottomControls"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:background="@drawable/bg_input_field"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp"
-            android:paddingTop="4dp"
-            android:paddingBottom="4dp"
-            android:text="1x"
-            android:textColor="@color/netflix_white"
-            android:textSize="13sp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:paddingTop="2dp">
 
-        <!-- Subtitle -->
-        <TextView
-            android:id="@+id/btnSubtitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:padding="8dp"
-            android:text="CC"
-            android:textColor="@color/netflix_white"
-            android:textSize="14sp"
-            android:textStyle="bold" />
+            <!-- Lock -->
+            <ImageButton
+                android:id="@+id/btnLock"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@drawable/ripple_circle"
+                android:contentDescription="Lock controls"
+                android:padding="6dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_lock_open" />
 
-        <View
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:layout_weight="1" />
+            <!-- Speed -->
+            <TextView
+                android:id="@+id/btnSpeed"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_player_pill"
+                android:text="1x"
+                android:textColor="@color/netflix_white"
+                android:textSize="12sp"
+                android:fontFamily="sans-serif-medium" />
 
-        <!-- Rotate -->
-        <TextView
-            android:id="@+id/btnRotate"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:padding="8dp"
-            android:text="⟲"
-            android:textColor="@color/netflix_white"
-            android:textSize="20sp" />
+            <!-- Subtitle (CC) -->
+            <ImageButton
+                android:id="@+id/btnSubtitle"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_marginStart="4dp"
+                android:background="@drawable/ripple_circle"
+                android:contentDescription="Subtitles"
+                android:padding="6dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_subtitles" />
+
+            <!-- Audio Track -->
+            <ImageButton
+                android:id="@+id/btnAudioTrack"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@drawable/ripple_circle"
+                android:contentDescription="Audio track"
+                android:padding="6dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_audio_track"
+                android:visibility="gone" />
+
+            <!-- Quality -->
+            <ImageButton
+                android:id="@+id/btnQuality"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_marginStart="4dp"
+                android:background="@drawable/ripple_circle"
+                android:contentDescription="Quality"
+                android:padding="6dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_settings" />
+
+            <!-- Aspect Ratio -->
+            <TextView
+                android:id="@+id/btnAspectRatio"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:background="@drawable/bg_player_pill"
+                android:text="Fit"
+                android:textColor="@color/netflix_white"
+                android:textSize="11sp"
+                android:fontFamily="sans-serif-medium" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <!-- Rotate -->
+            <ImageButton
+                android:id="@+id/btnRotate"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@drawable/ripple_circle"
+                android:contentDescription="Rotate screen"
+                android:padding="6dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_screen_rotation" />
+
+        </LinearLayout>
 
     </LinearLayout>
 
@@ -241,6 +363,25 @@
 
     </LinearLayout>
 
+    <!-- Skip Intro Button -->
+    <TextView
+        android:id="@+id/btnSkipIntro"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="130dp"
+        android:background="@drawable/bg_player_pill"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="10dp"
+        android:text="Skip Intro"
+        android:textColor="@color/netflix_white"
+        android:textSize="14sp"
+        android:fontFamily="sans-serif-medium"
+        android:visibility="gone" />
+
     <!-- Error Message -->
     <TextView
         android:id="@+id/tvPlayerError"
@@ -249,6 +390,20 @@
         android:layout_gravity="center"
         android:textColor="@color/netflix_red"
         android:textSize="16sp"
+        android:visibility="gone" />
+
+    <!-- Lock Overlay (shown when controls are locked) -->
+    <ImageButton
+        android:id="@+id/btnLockOverlay"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_gravity="center_start"
+        android:layout_marginStart="16dp"
+        android:background="@drawable/bg_player_circle_btn"
+        android:contentDescription="Unlock controls"
+        android:padding="12dp"
+        android:scaleType="centerInside"
+        android:src="@drawable/ic_lock"
         android:visibility="gone" />
 
 </FrameLayout>

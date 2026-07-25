@@ -10,6 +10,8 @@ import com.netfox.app.data.model.Category
 import com.netfox.app.data.model.Content
 import com.netfox.app.data.repository.ContentRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -65,19 +67,21 @@ class HomeViewModel @Inject constructor(
                 val pageSize = 4
                 val pageCategories = index.take(pageSize)
 
-                for (catInfo in pageCategories) {
-                    val contents = contentRepository.getCategoryContent(catInfo.name)
-                    if (contents.isNotEmpty()) {
-                        val displayContents = if (isPremium) contents
-                        else contents.take(Constants.FREE_CONTENT_LIMIT_PER_CATEGORY)
-                        loadedCategories.add(Category(catInfo.name, displayContents, catInfo.count))
+                val results = pageCategories.map { catInfo ->
+                    async {
+                        val contents = contentRepository.getCategoryContent(catInfo.name)
+                        if (contents.isNotEmpty()) {
+                            val displayContents = if (isPremium) contents
+                            else contents.take(Constants.FREE_CONTENT_LIMIT_PER_CATEGORY)
+                            Category(catInfo.name, displayContents, catInfo.count)
+                        } else null
                     }
-                }
+                }.awaitAll().filterNotNull()
 
+                loadedCategories.addAll(results)
                 _categories.value = loadedCategories.toList()
                 hasMoreData = index.size > pageSize
 
-                // Hero banner from Now Playing or Popular or first category
                 val heroCategory = index.find { it.name == "Now Playing" }
                     ?: index.find { it.name == "Popular" }
                     ?: index.firstOrNull()
@@ -113,14 +117,18 @@ class HomeViewModel @Inject constructor(
                     hasMoreData = false
                 } else {
                     val pageCategories = index.subList(start, end)
-                    for (catInfo in pageCategories) {
-                        val contents = contentRepository.getCategoryContent(catInfo.name)
-                        if (contents.isNotEmpty()) {
-                            val displayContents = if (isPremium) contents
-                            else contents.take(Constants.FREE_CONTENT_LIMIT_PER_CATEGORY)
-                            loadedCategories.add(Category(catInfo.name, displayContents, catInfo.count))
+                    val results = pageCategories.map { catInfo ->
+                        async {
+                            val contents = contentRepository.getCategoryContent(catInfo.name)
+                            if (contents.isNotEmpty()) {
+                                val displayContents = if (isPremium) contents
+                                else contents.take(Constants.FREE_CONTENT_LIMIT_PER_CATEGORY)
+                                Category(catInfo.name, displayContents, catInfo.count)
+                            } else null
                         }
-                    }
+                    }.awaitAll().filterNotNull()
+
+                    loadedCategories.addAll(results)
                     _categories.value = loadedCategories.toList()
                     hasMoreData = end < index.size
                 }

@@ -14,23 +14,27 @@ import okhttp3.Request
 import java.io.File
 import java.io.FileOutputStream
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 
 class DownloadService : Service() {
 
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val client = OkHttpClient.Builder()
-        .connectTimeout(30, TimeUnit.SECONDS)
-        .readTimeout(120, TimeUnit.SECONDS)
+        .connectTimeout(60, TimeUnit.SECONDS)
+        .readTimeout(0, TimeUnit.SECONDS)
+        .followRedirects(true)
+        .followSslRedirects(true)
         .build()
 
     companion object {
         const val CHANNEL_ID = "netfox_download"
-        const val NOTIFICATION_ID = 1001
         const val EXTRA_URL = "download_url"
         const val EXTRA_TITLE = "download_title"
         const val EXTRA_ID = "download_id"
         const val EXTRA_POSTER = "download_poster"
         const val EXTRA_REFERER = "download_referer"
+
+        private val notificationIdCounter = AtomicInteger(2000)
 
         fun start(context: Context, id: String, title: String, url: String, posterUrl: String, referer: String = "") {
             val intent = Intent(context, DownloadService::class.java).apply {
@@ -62,6 +66,8 @@ class DownloadService : Service() {
         val posterUrl = intent.getStringExtra(EXTRA_POSTER) ?: ""
         val referer = intent.getStringExtra(EXTRA_REFERER) ?: ""
 
+        val notifId = notificationIdCounter.getAndIncrement()
+
         val notification = NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("Downloading: $title")
             .setContentText("Starting download...")
@@ -70,43 +76,49 @@ class DownloadService : Service() {
             .setOngoing(true)
             .build()
 
-        startForeground(NOTIFICATION_ID, notification)
+        startForeground(notifId, notification)
 
         scope.launch {
-            downloadFile(id, title, url, posterUrl, referer)
-            stopSelf()
+            downloadFile(id, title, url, posterUrl, referer, notifId)
+            stopForeground(STOP_FOREGROUND_DETACH)
+            stopSelf(startId)
         }
 
         return START_NOT_STICKY
     }
 
-    private suspend fun downloadFile(id: String, title: String, url: String, posterUrl: String, referer: String) {
+    private suspend fun downloadFile(id: String, title: String, url: String, posterUrl: String, referer: String, notifId: Int) {
         val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
         try {
             val requestBuilder = Request.Builder().url(url)
+                .addHeader("User-Agent", "Mozilla/5.0 (Linux; Android) AppleWebKit/537.36")
             if (referer.isNotEmpty()) {
                 requestBuilder.addHeader("Referer", referer)
             }
             val response = client.newCall(requestBuilder.build()).execute()
 
             if (!response.isSuccessful) {
-                showErrorNotification(notificationManager, title, "Download failed: HTTP ${response.code}")
+                showErrorNotification(notificationManager, title, "Download failed: HTTP ${response.code}", notifId)
                 return
             }
 
             val body = response.body ?: run {
-                showErrorNotification(notificationManager, title, "Download failed: Empty response")
+                showErrorNotification(notificationManager, title, "Download failed: Empty response", notifId)
                 return
             }
 
             val contentLength = body.contentLength()
             val dir = DownloadManager.getDownloadsDir(this@DownloadService)
-            val ext = if (url.contains(".mkv")) ".mkv" else ".mp4"
+            val ext = when {
+                url.contains(".mkv", ignoreCase = true) -> ".mkv"
+                url.contains(".mp4", ignoreCase = true) -> ".mp4"
+                else -> ".mp4"
+            }
             val file = File(dir, "${id}$ext")
             val outputStream = FileOutputStream(file)
             val inputStream = body.byteStream()
-            val buffer = ByteArray(8192)
+            val buffer = ByteArray(16384)
             var bytesRead: Long = 0
             var lastProgress = 0
 
@@ -121,7 +133,7 @@ class DownloadService : Service() {
                             val progress = ((bytesRead * 100) / contentLength).toInt()
                             if (progress > lastProgress) {
                                 lastProgress = progress
-                                updateProgress(notificationManager, title, progress)
+                                updateProgress(notificationManager, title, progress, bytesRead, contentLength, notifId)
                             }
                         }
                     }
@@ -144,32 +156,34 @@ class DownloadService : Service() {
                 .setSmallIcon(android.R.drawable.stat_sys_download_done)
                 .setAutoCancel(true)
                 .build()
-            notificationManager.notify(NOTIFICATION_ID + 1, doneNotification)
+            notificationManager.notify(notifId + 10000, doneNotification)
 
         } catch (e: Exception) {
-            showErrorNotification(notificationManager, title, "Download failed: ${e.message}")
+            showErrorNotification(notificationManager, title, "Download failed: ${e.message}", notifId)
         }
     }
 
-    private fun updateProgress(manager: NotificationManager, title: String, progress: Int) {
+    private fun updateProgress(manager: NotificationManager, title: String, progress: Int, downloaded: Long, total: Long, notifId: Int) {
+        val dlMB = downloaded / (1024 * 1024)
+        val totalMB = total / (1024 * 1024)
         val notification = NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("Downloading: $title")
-            .setContentText("$progress%")
+            .setContentText("$progress% ($dlMB MB / $totalMB MB)")
             .setSmallIcon(android.R.drawable.stat_sys_download)
             .setProgress(100, progress, false)
             .setOngoing(true)
             .build()
-        manager.notify(NOTIFICATION_ID, notification)
+        manager.notify(notifId, notification)
     }
 
-    private fun showErrorNotification(manager: NotificationManager, title: String, message: String) {
+    private fun showErrorNotification(manager: NotificationManager, title: String, message: String, notifId: Int) {
         val notification = NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("Download Failed")
             .setContentText("$title: $message")
             .setSmallIcon(android.R.drawable.stat_notify_error)
             .setAutoCancel(true)
             .build()
-        manager.notify(NOTIFICATION_ID + 2, notification)
+        manager.notify(notifId + 20000, notification)
     }
 
     private fun createNotificationChannel() {

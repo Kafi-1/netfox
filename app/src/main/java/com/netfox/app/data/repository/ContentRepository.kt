@@ -93,11 +93,21 @@ class ContentRepository @Inject constructor(
             if (m3uData != null) {
                 val contents = M3UParser.parse(m3uData, "")
                 loadedCategories[categoryName] = contents
+                saveCacheInBackground()
                 contents
             } else {
                 emptyList()
             }
         }
+    }
+
+    private fun saveCacheInBackground() {
+        try {
+            val categories = loadedCategories.map { (name, contents) ->
+                Category(name = name, contents = contents)
+            }
+            ContentCacheManager.saveCategories(context, categories)
+        } catch (_: Exception) {}
     }
 
     suspend fun getHomeCategories(isPremium: Boolean): List<Category> {
@@ -149,15 +159,13 @@ class ContentRepository @Inject constructor(
     }
 
     suspend fun searchContent(query: String, isPremium: Boolean): List<Content> {
-        val index = loadIndex()
-        if (index.isEmpty()) return emptyList()
+        if (query.length < 2) return emptyList()
 
         val lowerQuery = query.lowercase()
         val results = mutableListOf<Content>()
 
         return withContext(Dispatchers.IO) {
-            for (info in index) {
-                val contents = getCategoryContent(info.name)
+            for ((_, contents) in loadedCategories) {
                 val matches = contents.filter { content ->
                     content.title.lowercase().contains(lowerQuery) ||
                         content.category.lowercase().contains(lowerQuery) ||
@@ -168,7 +176,8 @@ class ContentRepository @Inject constructor(
                 if (results.size >= 100) break
             }
 
-            if (isPremium) results.take(100) else results.take(Constants.FREE_CONTENT_LIMIT)
+            val distinctResults = results.distinctBy { it.id }
+            if (isPremium) distinctResults.take(100) else distinctResults.take(Constants.FREE_CONTENT_LIMIT)
         }
     }
 

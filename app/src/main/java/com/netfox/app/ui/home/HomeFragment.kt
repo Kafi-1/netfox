@@ -58,7 +58,9 @@ class HomeFragment : Fragment() {
         binding.rvContentRows.apply {
             layoutManager = LinearLayoutManager(context)
             adapter = rowAdapter
-            isNestedScrollingEnabled = false
+            setHasFixedSize(false)
+            setItemViewCacheSize(10)
+            isNestedScrollingEnabled = true
         }
 
         heroAdapter = HeroBannerAdapter { content ->

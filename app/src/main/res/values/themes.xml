@@ -46,4 +46,25 @@
         <item name="cardElevation">4dp</item>
         <item name="cardBackgroundColor">@color/netflix_card_bg</item>
     </style>
+
+    <!-- Player Bottom Sheet -->
+    <style name="PlayerBottomSheet" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:backgroundDimAmount">0.6</item>
+        <item name="bottomSheetStyle">@style/PlayerBottomSheetStyle</item>
+    </style>
+
+    <style name="PlayerBottomSheetStyle" parent="Widget.Material3.BottomSheet">
+        <item name="backgroundTint">@android:color/transparent</item>
+        <item name="shapeAppearance">@style/PlayerSheetShape</item>
+    </style>
+
+    <style name="PlayerSheetShape" parent="ShapeAppearance.Material3.LargeComponent">
+        <item name="cornerSizeTopLeft">20dp</item>
+        <item name="cornerSizeTopRight">20dp</item>
+        <item name="cornerSizeBottomLeft">0dp</item>
+        <item name="cornerSizeBottomRight">0dp</item>
+    </style>
 </resources>

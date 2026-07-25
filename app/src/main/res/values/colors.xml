@@ -15,4 +15,15 @@
     <color name="shimmer_base">#FF1A1A1A</color>
     <color name="shimmer_highlight">#FF2D2D2D</color>
     <color name="shimmer_glow">#33E50914</color>
+
+    <!-- Player UI Colors -->
+    <color name="player_control_bg">#66000000</color>
+    <color name="player_buffering">#CCE50914</color>
+    <color name="player_seekbar_played">#FFE50914</color>
+    <color name="player_seekbar_unplayed">#66FFFFFF</color>
+    <color name="player_seekbar_buffered">#99FFFFFF</color>
+    <color name="player_speed_badge">#FFE50914</color>
+    <color name="sheet_bg">#E6141414</color>
+    <color name="sheet_item_selected">#33E50914</color>
+    <color name="sheet_handle">#66FFFFFF</color>
 </resources>

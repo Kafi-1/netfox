@@ -54,6 +54,21 @@ class ProfileFragment : Fragment() {
         binding.btnPayment.setOnClickListener {
             openInfoPage(InfoPageActivity.PAGE_PAYMENT)
         }
+
+        // Share App
+        binding.btnShareApp.setOnClickListener {
+            shareApp()
+        }
+    }
+
+    private fun shareApp() {
+        val shareText = "Download NetFox - Watch movies & series for free!\nhttps://github.com/Kafi-1/netfox/releases"
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, "NetFox App")
+            putExtra(Intent.EXTRA_TEXT, shareText)
+        }
+        startActivity(Intent.createChooser(intent, "Share NetFox via"))
     }
 
     private fun openInfoPage(pageId: String) {
@@ -108,6 +123,7 @@ class ProfileFragment : Fragment() {
                     PrefsManager.saveUserPlan(requireContext(), result.user.plan)
                     PrefsManager.saveUserName(requireContext(), result.user.name)
                     PrefsManager.saveUserEmail(requireContext(), result.user.email)
+                    PrefsManager.saveExpiryDate(requireContext(), result.user.expiryDate)
                     Toast.makeText(requireContext(), "Welcome, ${result.user.name}!", Toast.LENGTH_SHORT).show()
                     updateUI()
                     // Notify HomeActivity to refresh content with new plan

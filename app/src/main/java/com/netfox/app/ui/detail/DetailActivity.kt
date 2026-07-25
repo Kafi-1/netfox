@@ -1,12 +1,14 @@
 package com.netfox.app.ui.detail
 
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.bumptech.glide.Glide
 import com.netfox.app.R
+import com.netfox.app.data.local.FavoritesManager
 import com.netfox.app.data.local.PrefsManager
 import com.netfox.app.data.model.Content
 import com.netfox.app.data.repository.ContentRepository
@@ -31,7 +33,12 @@ class DetailActivity : AppCompatActivity() {
         binding = ActivityDetailBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        val content = intent.getParcelableExtra<Content>("content") ?: run {
+        val content = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            intent.getParcelableExtra("content", Content::class.java)
+        } else {
+            @Suppress("DEPRECATION")
+            intent.getParcelableExtra("content")
+        } ?: run {
             finish()
             return
         }
@@ -76,14 +83,14 @@ class DetailActivity : AppCompatActivity() {
         binding.btnDownload.alpha = if (isPremium) 1.0f else 0.5f
 
         // Wishlist / My List Button
+        val isFav = FavoritesManager.isFavorite(this, content.id)
+        binding.btnMyList.text = if (isFav) "✓ My List" else "+ My List"
+        binding.btnMyList.alpha = 1.0f
         binding.btnMyList.setOnClickListener {
-            if (isPremium) {
-                Toast.makeText(this, "Added to My List", Toast.LENGTH_SHORT).show()
-            } else {
-                showPremiumRequired("Wishlist")
-            }
+            val added = FavoritesManager.toggleFavorite(this, content)
+            binding.btnMyList.text = if (added) "✓ My List" else "+ My List"
+            Toast.makeText(this, if (added) "Added to My List" else "Removed from My List", Toast.LENGTH_SHORT).show()
         }
-        binding.btnMyList.alpha = if (isPremium) 1.0f else 0.5f
 
         // Share Button
         binding.btnShare.setOnClickListener {

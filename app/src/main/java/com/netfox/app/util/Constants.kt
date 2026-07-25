@@ -14,6 +14,7 @@ object Constants {
     const val PREF_USER_PLAN = "user_plan"
     const val PREF_USER_NAME = "user_name"
     const val PREF_USER_EMAIL = "user_email"
+    const val PREF_EXPIRY_DATE = "expiry_date"
 
     const val PLAN_GUEST = "guest"
     const val PLAN_FREE = "free"

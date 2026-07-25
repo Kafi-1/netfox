@@ -10,11 +10,19 @@ import android.view.animation.OvershootInterpolator
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.netfox.app.R
+import com.netfox.app.data.local.PrefsManager
+import com.netfox.app.data.repository.AuthRepository
 import com.netfox.app.ui.home.HomeActivity
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
+@AndroidEntryPoint
 class SplashActivity : AppCompatActivity() {
+
+    @Inject
+    lateinit var authRepository: AuthRepository
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -26,7 +34,6 @@ class SplashActivity : AppCompatActivity() {
         val dot2 = findViewById<View>(R.id.dot2)
         val dot3 = findViewById<View>(R.id.dot3)
 
-        // Logo entrance animation (Netflix-style zoom + fade)
         val fadeIn = ObjectAnimator.ofFloat(tvLogo, "alpha", 0f, 1f).apply {
             duration = 600
         }
@@ -45,23 +52,33 @@ class SplashActivity : AppCompatActivity() {
             start()
         }
 
-        // Loading dots pulse animation
         val dotsAppear = ObjectAnimator.ofFloat(loadingDots, "alpha", 0f, 1f).apply {
             duration = 400
             startDelay = 800
         }
         dotsAppear.start()
 
-        // Dot bouncing animation
         lifecycleScope.launch {
             delay(900)
             startDotAnimation(dot1, dot2, dot3)
         }
 
-        // Navigate after animation
         lifecycleScope.launch {
+            syncUserData()
             delay(2200)
             navigateNext()
+        }
+    }
+
+    private suspend fun syncUserData() {
+        val userId = PrefsManager.getUserId(this@SplashActivity) ?: return
+        try {
+            val user = authRepository.getUser(userId) ?: return
+            PrefsManager.saveUserPlan(this@SplashActivity, user.plan)
+            PrefsManager.saveUserName(this@SplashActivity, user.name)
+            PrefsManager.saveUserEmail(this@SplashActivity, user.email)
+            PrefsManager.saveExpiryDate(this@SplashActivity, user.expiryDate)
+        } catch (_: Exception) {
         }
     }
 
