@@ -1,7 +1,7 @@
 package com.netfox.app.util
 
 object Constants {
-    const val CHANNELS_BASE_URL = "https://raw.githubusercontent.com/Kafi-1/netfox-files/main/"
+    const val CHANNELS_BASE_URL = "https://kafi-1.github.io/netfox-files/"
     const val INDEX_URL = CHANNELS_BASE_URL + "index.json"
 
     const val FREE_CONTENT_LIMIT = 50
