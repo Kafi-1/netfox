@@ -67,6 +67,13 @@ class HomeFragment : Fragment() {
             openDetail(content)
         }
         binding.heroPager.adapter = heroAdapter
+
+        binding.btnHeroPlay.setOnClickListener {
+            heroAdapter.getItemOrNull(currentHeroPage)?.let { openDetail(it) }
+        }
+        binding.btnHeroInfo.setOnClickListener {
+            heroAdapter.getItemOrNull(currentHeroPage)?.let { openDetail(it) }
+        }
     }
 
     private fun setupSwipeRefresh() {

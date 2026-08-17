@@ -146,5 +146,5 @@ class HomeViewModel @Inject constructor(
 }
 
 private object Constants {
-    const val FREE_CONTENT_LIMIT_PER_CATEGORY = 5
+    const val FREE_CONTENT_LIMIT_PER_CATEGORY = 20
 }
