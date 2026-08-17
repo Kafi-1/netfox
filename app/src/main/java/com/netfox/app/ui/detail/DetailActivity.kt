@@ -3,6 +3,7 @@ package com.netfox.app.ui.detail
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -72,15 +73,13 @@ class DetailActivity : AppCompatActivity() {
             }
         }
 
-        // Download Button
-        binding.btnDownload.setOnClickListener {
-            if (isAccessible) {
-                startDownload(content)
-            } else {
-                showPremiumRequired("Download")
-            }
+        // Download Button — premium only, hidden for free/guest
+        if (isPremium) {
+            binding.btnDownload.visibility = View.VISIBLE
+            binding.btnDownload.setOnClickListener { startDownload(content) }
+        } else {
+            binding.btnDownload.visibility = View.GONE
         }
-        binding.btnDownload.alpha = if (isAccessible) 1.0f else 0.5f
 
         // Wishlist / My List Button
         val isFav = FavoritesManager.isFavorite(this, content.id)

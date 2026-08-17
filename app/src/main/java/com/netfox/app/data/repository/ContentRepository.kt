@@ -183,11 +183,18 @@ class ContentRepository @Inject constructor(
 
     fun isContentAccessible(content: Content, isPremium: Boolean): Boolean {
         if (isPremium) return true
-        if (content.isFree) return true
-        val categoryContents = loadedCategories[content.category] ?: return true
-        val freeLimit = maxOf(Constants.FREE_CONTENT_LIMIT / maxOf(loadedCategories.size, 1), 2)
-        val freeIds = categoryContents.take(freeLimit).map { it.id }
-        return content.id in freeIds
+        return content.id in freeAccessibleIds()
+    }
+
+    private fun freeAccessibleIds(): Set<String> {
+        val ids = LinkedHashSet<String>()
+        for ((_, contents) in loadedCategories) {
+            for (c in contents) {
+                if (ids.size >= Constants.FREE_CONTENT_LIMIT) return ids
+                ids.add(c.id)
+            }
+        }
+        return ids
     }
 
     fun clearCache() {
