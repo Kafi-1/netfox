@@ -41,10 +41,14 @@ import androidx.media3.common.Player
 import androidx.media3.common.TrackSelectionOverride
 import androidx.media3.common.Tracks
 import androidx.media3.exoplayer.DefaultLoadControl
+import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.ui.DefaultTimeBar
 import androidx.media3.ui.TimeBar
+import okhttp3.OkHttpClient
+import java.util.concurrent.TimeUnit
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.netfox.app.R
 import com.netfox.app.data.local.WatchHistoryManager
@@ -929,21 +933,40 @@ class PlayerActivity : AppCompatActivity() {
         val streamUrl = content?.streamUrl
         if (streamUrl.isNullOrEmpty()) { finish(); return }
 
-        try {        val loadControl = DefaultLoadControl.Builder()
-            .setBufferDurationsMs(2500, 50000, 1500, 3000)
-            .build()
+        try {
+            val loadControl = DefaultLoadControl.Builder()
+                .setBufferDurationsMs(2500, 50000, 1500, 3000)
+                .build()
 
-        trackSelector = DefaultTrackSelector(this).apply {
-            setParameters(buildUponParameters()
-                .setMaxVideoSize(getMaxWidth(), getMaxHeight())
-                .setPreferredTextLanguage("en")
-            )
-        }
+            trackSelector = DefaultTrackSelector(this).apply {
+                setParameters(buildUponParameters()
+                    .setMaxVideoSize(getMaxWidth(), getMaxHeight())
+                    .setPreferredTextLanguage("en")
+                )
+            }
 
-        player = ExoPlayer.Builder(this)
-            .setLoadControl(loadControl)
-            .setTrackSelector(trackSelector!!)
-            .build().apply {
+            val httpClient = OkHttpClient.Builder()
+                .connectTimeout(30, TimeUnit.SECONDS)
+                .readTimeout(60, TimeUnit.SECONDS)
+                .followRedirects(true)
+                .followSslRedirects(true)
+                .build()
+
+            val dataSourceFactory = OkHttpDataSource.Factory(httpClient)
+                .setUserAgent("Mozilla/5.0 (Linux; Android ${Build.VERSION.RELEASE}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36")
+
+            val referer = content?.referer
+            if (!referer.isNullOrEmpty()) {
+                dataSourceFactory.setDefaultRequestProperties(mapOf("Referer" to referer))
+            }
+
+            val mediaSourceFactory = DefaultMediaSourceFactory(dataSourceFactory)
+
+            player = ExoPlayer.Builder(this)
+                .setLoadControl(loadControl)
+                .setTrackSelector(trackSelector!!)
+                .setMediaSourceFactory(mediaSourceFactory)
+                .build().apply {
                 binding.playerView.player = this
                 binding.playerView.useController = false
 
@@ -1038,9 +1061,12 @@ class PlayerActivity : AppCompatActivity() {
         val builder = MediaItem.Builder().setUri(url)
 
         when {
-            url.contains(".m3u8") -> builder.setMimeType(MimeTypes.APPLICATION_M3U8)
-            url.contains(".mpd") -> builder.setMimeType(MimeTypes.APPLICATION_MPD)
-            url.contains("rtsp://") -> builder.setMimeType(MimeTypes.APPLICATION_RTSP)
+            url.contains(".m3u8", ignoreCase = true) -> builder.setMimeType(MimeTypes.APPLICATION_M3U8)
+            url.contains(".mpd", ignoreCase = true) -> builder.setMimeType(MimeTypes.APPLICATION_MPD)
+            url.contains("rtsp://", ignoreCase = true) -> builder.setMimeType(MimeTypes.APPLICATION_RTSP)
+            url.contains(".mkv", ignoreCase = true) -> builder.setMimeType(MimeTypes.VIDEO_MATROSKA)
+            url.contains(".mp4", ignoreCase = true) -> builder.setMimeType(MimeTypes.VIDEO_MP4)
+            url.contains(".avi", ignoreCase = true) -> builder.setMimeType("video/x-msvideo")
         }
 
         content?.subtitleUrl?.let { subUrl ->

@@ -74,13 +74,13 @@ class DetailActivity : AppCompatActivity() {
 
         // Download Button
         binding.btnDownload.setOnClickListener {
-            if (isPremium) {
+            if (isAccessible) {
                 startDownload(content)
             } else {
                 showPremiumRequired("Download")
             }
         }
-        binding.btnDownload.alpha = if (isPremium) 1.0f else 0.5f
+        binding.btnDownload.alpha = if (isAccessible) 1.0f else 0.5f
 
         // Wishlist / My List Button
         val isFav = FavoritesManager.isFavorite(this, content.id)
