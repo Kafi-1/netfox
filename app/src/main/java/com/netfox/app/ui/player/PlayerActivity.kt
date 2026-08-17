@@ -935,7 +935,7 @@ class PlayerActivity : AppCompatActivity() {
 
         try {
             val loadControl = DefaultLoadControl.Builder()
-                .setBufferDurationsMs(2500, 50000, 1500, 3000)
+                .setBufferDurationsMs(15000, 50000, 1500, 3000)
                 .build()
 
             trackSelector = DefaultTrackSelector(this).apply {
