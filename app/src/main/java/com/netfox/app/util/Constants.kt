@@ -16,6 +16,10 @@ object Constants {
     const val PREF_USER_EMAIL = "user_email"
     const val PREF_EXPIRY_DATE = "expiry_date"
 
+    const val PREF_PLAYBACK_SPEED = "playback_speed"
+    const val PREF_SUBTITLES_ENABLED = "subtitles_enabled"
+    const val PREF_ASPECT_INDEX = "aspect_index"
+
     const val PLAN_GUEST = "guest"
     const val PLAN_FREE = "free"
     const val PLAN_PREMIUM = "premium"

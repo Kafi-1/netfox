@@ -52,6 +52,7 @@ import java.util.concurrent.TimeUnit
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.netfox.app.R
 import com.netfox.app.data.local.WatchHistoryManager
+import com.netfox.app.data.local.PrefsManager
 import com.netfox.app.data.model.Content
 import com.netfox.app.databinding.ActivityPlayerBinding
 import com.netfox.app.util.Constants
@@ -117,6 +118,11 @@ class PlayerActivity : AppCompatActivity() {
         showAd = intent.getBooleanExtra("show_ad", false)
         maxQuality = intent.getStringExtra("max_quality") ?: Constants.QUALITY_720P
 
+        currentSpeed = PrefsManager.getPlaybackSpeed(this)
+        subtitlesEnabled = PrefsManager.getSubtitlesEnabled(this)
+        currentAspectRatioIndex = PrefsManager.getAspectIndex(this)
+            .coerceIn(0, aspectRatioModes.size - 1)
+
         content?.let { c ->
             val entry = WatchHistoryManager.getContinueWatching(this).find { it.contentId == c.id }
             if (entry != null) {
@@ -126,6 +132,9 @@ class PlayerActivity : AppCompatActivity() {
 
         binding.tvQualityBadge.text = maxQuality
         binding.tvTitle.text = content?.title ?: ""
+        binding.btnSpeed.text = speedLabel(currentSpeed)
+        applyAspectRatio()
+        if (!subtitlesEnabled) binding.btnSubtitle.alpha = 0.4f
 
         setupGestures()
         setupControls()
@@ -240,10 +249,10 @@ class PlayerActivity : AppCompatActivity() {
 
                 if (x < screenWidth / 2) {
                     seekBy(-10000)
-                    showSeekIndicator("⟪ 10s")
+                    showSideSeek(true)
                 } else {
                     seekBy(10000)
-                    showSeekIndicator("10s ⟫")
+                    showSideSeek(false)
                 }
                 return true
             }
@@ -332,9 +341,7 @@ class PlayerActivity : AppCompatActivity() {
                         lp.screenBrightness = newBrightness
                         window.attributes = lp
                         val percent = (newBrightness * 100).toInt()
-                        binding.tvSeekIndicator.text = "Brightness: $percent%"
-                        binding.tvSeekIndicator.visibility = View.VISIBLE
-                        binding.tvSeekIndicator.alpha = 1f
+                        showBrightnessIndicator(percent)
                     }
 
                     if (isSwipingVolume) {
@@ -342,9 +349,7 @@ class PlayerActivity : AppCompatActivity() {
                         val newVol = (startVolume + delta).toInt().coerceIn(0, maxVolume)
                         audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, newVol, 0)
                         val percent = (newVol * 100) / maxVolume
-                        binding.tvSeekIndicator.text = "Volume: $percent%"
-                        binding.tvSeekIndicator.visibility = View.VISIBLE
-                        binding.tvSeekIndicator.alpha = 1f
+                        showVolumeIndicator(percent)
                     }
                 }
 
@@ -371,7 +376,7 @@ class PlayerActivity : AppCompatActivity() {
                     }
 
                     if (isSwipingBrightness || isSwipingVolume) {
-                        hideSeekIndicator()
+                        hideSwipeIndicators()
                     }
 
                     isSwipingVertical = false
@@ -502,8 +507,14 @@ class PlayerActivity : AppCompatActivity() {
 
     private fun cycleAspectRatio() {
         currentAspectRatioIndex = (currentAspectRatioIndex + 1) % aspectRatioModes.size
-        val mode = aspectRatioModes[currentAspectRatioIndex]
+        applyAspectRatio()
+        PrefsManager.saveAspectIndex(this, currentAspectRatioIndex)
+        showSeekIndicator("Aspect: ${aspectRatioModes[currentAspectRatioIndex]}")
+        scheduleAutoHide()
+    }
 
+    private fun applyAspectRatio() {
+        val mode = aspectRatioModes[currentAspectRatioIndex]
         when (mode) {
             "Fit" -> binding.playerView.resizeMode = androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIT
             "Fill" -> binding.playerView.resizeMode = androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FILL
@@ -511,8 +522,11 @@ class PlayerActivity : AppCompatActivity() {
             "4:3" -> binding.playerView.resizeMode = androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FIXED_HEIGHT
         }
         binding.btnAspectRatio.text = mode
-        showSeekIndicator("Aspect: $mode")
-        scheduleAutoHide()
+    }
+
+    private fun speedLabel(speed: Float): String {
+        if (speed == 1.0f) return "1x"
+        return if (speed == speed.toInt().toFloat()) "${speed.toInt()}x" else "${speed}x"
     }
 
     // ── TimeBar ──
@@ -624,6 +638,50 @@ class PlayerActivity : AppCompatActivity() {
         }.start()
     }
 
+    // ── MovieBox-style side / edge indicators ──
+
+    private fun showSideSeek(isLeft: Boolean) {
+        val overlay = if (isLeft) binding.leftSeekOverlay else binding.rightSeekOverlay
+        overlay.animate().cancel()
+        overlay.visibility = View.VISIBLE
+        overlay.alpha = 1f
+        overlay.animate().alpha(0f).setStartDelay(550).setDuration(300)
+            .withEndAction { overlay.visibility = View.GONE }.start()
+    }
+
+    private fun showBrightnessIndicator(percent: Int) {
+        binding.brightnessPanel.apply { animate().cancel(); alpha = 1f; visibility = View.VISIBLE }
+        binding.tvBrightnessPercent.text = "$percent%"
+        setLevel(binding.brightnessFill, percent)
+    }
+
+    private fun showVolumeIndicator(percent: Int) {
+        binding.volumePanel.apply { animate().cancel(); alpha = 1f; visibility = View.VISIBLE }
+        binding.tvVolumePercent.text = "$percent%"
+        setLevel(binding.volumeFill, percent)
+    }
+
+    private fun setLevel(fill: View, percent: Int) {
+        val h = (dp(120) * percent.coerceIn(0, 100) / 100f).toInt().coerceAtLeast(dp(2))
+        fill.layoutParams = fill.layoutParams.apply { height = h }
+        fill.requestLayout()
+    }
+
+    private fun hideSwipeIndicators() {
+        hideIndicatorPanel(binding.brightnessPanel)
+        hideIndicatorPanel(binding.volumePanel)
+        hideSeekIndicator()
+    }
+
+    private fun hideIndicatorPanel(panel: View) {
+        if (panel.visibility != View.VISIBLE) return
+        panel.animate().cancel()
+        panel.animate().alpha(0f).setDuration(200).withEndAction {
+            panel.visibility = View.GONE
+            panel.alpha = 1f
+        }.start()
+    }
+
     // ── Bottom Sheet Dialogs ──
 
     private fun showSpeedSheet() {
@@ -641,7 +699,8 @@ class PlayerActivity : AppCompatActivity() {
         showBottomSheet("Playback Speed", speeds.map { it.first }, speeds.indexOfFirst { it.second == currentSpeed }) { index ->
             currentSpeed = speeds[index].second
             player?.playbackParameters = PlaybackParameters(currentSpeed)
-            binding.btnSpeed.text = if (currentSpeed == 1.0f) "1x" else speeds[index].first
+            binding.btnSpeed.text = speedLabel(currentSpeed)
+            PrefsManager.savePlaybackSpeed(this, currentSpeed)
         }
     }
 
@@ -738,6 +797,7 @@ class PlayerActivity : AppCompatActivity() {
                         .build()
                     binding.btnSubtitle.alpha = 1.0f
                 }
+                PrefsManager.saveSubtitlesEnabled(this, subtitlesEnabled)
             }
         }
     }
@@ -974,6 +1034,13 @@ class PlayerActivity : AppCompatActivity() {
                 setMediaItem(mediaItem)
                 prepare()
                 playWhenReady = true
+                playbackParameters = PlaybackParameters(currentSpeed)
+
+                if (!subtitlesEnabled) {
+                    trackSelector?.parameters = trackSelector!!.buildUponParameters()
+                        .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
+                        .build()
+                }
 
                 if (resumePositionMs > 0) {
                     seekTo(resumePositionMs)

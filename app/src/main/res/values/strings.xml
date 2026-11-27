@@ -22,8 +22,25 @@
     <string name="nav_home">Home</string>
     <string name="nav_search">Search</string>
     <string name="nav_downloads">Downloads</string>
+    <string name="nav_hub">Hub</string>
     <string name="nav_coming_soon">New &amp; Hot</string>
     <string name="nav_profile">Profile</string>
+
+    <!-- Streaming Hub -->
+    <string name="hub_title">Streaming Hub</string>
+    <string name="hub_search_hint">Search providers</string>
+    <string name="hub_featured">Featured</string>
+    <string name="hub_favorites">Favorites</string>
+    <string name="hub_recent">Recently Opened</string>
+    <string name="hub_all">All Providers</string>
+    <string name="hub_no_match">No providers match your search</string>
+    <string name="hub_error">Something went wrong</string>
+    <string name="hub_retry">Retry</string>
+    <string name="hub_open">Open</string>
+    <string name="hub_open_browser">Open in Browser</string>
+    <string name="hub_favorite">☆ Favorite</string>
+    <string name="hub_favorited">★ Favorited</string>
+    <string name="hub_no_app">No app available to open this link</string>
 
     <!-- Detail -->
     <string name="btn_play">Play</string>

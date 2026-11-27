@@ -70,6 +70,27 @@ object PrefsManager {
         return newId
     }
 
+    fun getPlaybackSpeed(context: Context): Float =
+        prefs(context).getFloat(Constants.PREF_PLAYBACK_SPEED, 1.0f)
+
+    fun savePlaybackSpeed(context: Context, speed: Float) {
+        prefs(context).edit().putFloat(Constants.PREF_PLAYBACK_SPEED, speed).apply()
+    }
+
+    fun getSubtitlesEnabled(context: Context): Boolean =
+        prefs(context).getBoolean(Constants.PREF_SUBTITLES_ENABLED, true)
+
+    fun saveSubtitlesEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(Constants.PREF_SUBTITLES_ENABLED, enabled).apply()
+    }
+
+    fun getAspectIndex(context: Context): Int =
+        prefs(context).getInt(Constants.PREF_ASPECT_INDEX, 0)
+
+    fun saveAspectIndex(context: Context, index: Int) {
+        prefs(context).edit().putInt(Constants.PREF_ASPECT_INDEX, index).apply()
+    }
+
     fun logout(context: Context) {
         val deviceId = getDeviceId(context)
         prefs(context).edit().clear().apply()

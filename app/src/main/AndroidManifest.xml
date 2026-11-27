@@ -40,12 +40,6 @@
             </intent-filter>
         </activity>
 
-        <!-- Login (still available but not launcher) -->
-        <activity
-            android:name=".ui.login.LoginActivity"
-            android:screenOrientation="unspecified"
-            android:theme="@style/Theme.NetFox.Login" />
-
         <!-- Home -->
         <activity
             android:name=".ui.home.HomeActivity"
@@ -74,6 +68,17 @@
         <!-- Info Pages (Privacy, Support, Payment) -->
         <activity
             android:name=".ui.pages.InfoPageActivity"
+            android:screenOrientation="unspecified" />
+
+        <!-- Streaming Hub: in-app browser -->
+        <activity
+            android:name=".ui.webview.WebViewActivity"
+            android:screenOrientation="unspecified"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden" />
+
+        <!-- Streaming Hub: provider details -->
+        <activity
+            android:name=".ui.hub.ProviderDetailActivity"
             android:screenOrientation="unspecified" />
 
         <!-- Download Service -->

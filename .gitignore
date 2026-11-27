@@ -1,3 +1,24 @@
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Local SDK config
+local.properties
+
+# IDE
+.idea/
+*.iml
+.DS_Store
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Build artifacts / logs
 build_logs
 build_logs.zip
 *.zip
+*.apk
+*.aab
+*.ap_
+*.dex

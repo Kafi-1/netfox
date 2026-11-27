@@ -17,6 +17,14 @@ android {
         targetSdk = 34
         versionCode = 1
         versionName = "1.0.0"
+
+        // Optional TMDB metadata (leave empty to disable). Provide the key via
+        // -PTMDB_API_KEY=... or the TMDB_API_KEY environment variable; never
+        // commit a real key to source control.
+        val tmdbKey: String = (project.findProperty("TMDB_API_KEY") as String?)
+            ?: System.getenv("TMDB_API_KEY")
+            ?: ""
+        buildConfigField("String", "TMDB_API_KEY", "\"$tmdbKey\"")
     }
 
     buildTypes {

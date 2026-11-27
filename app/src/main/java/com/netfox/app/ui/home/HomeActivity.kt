@@ -6,6 +6,7 @@ import androidx.fragment.app.Fragment
 import com.netfox.app.R
 import com.netfox.app.databinding.ActivityHomeBinding
 import com.netfox.app.ui.downloads.DownloadsFragment
+import com.netfox.app.ui.hub.HubFragment
 import com.netfox.app.ui.profile.ProfileFragment
 import com.netfox.app.ui.search.SearchFragment
 import com.netfox.app.util.AppUpdateManager
@@ -28,6 +29,7 @@ class HomeActivity : AppCompatActivity() {
         binding.bottomNav.setOnItemSelectedListener { item ->
             when (item.itemId) {
                 R.id.nav_home -> loadFragment(HomeFragment())
+                R.id.nav_hub -> loadFragment(HubFragment())
                 R.id.nav_search -> loadFragment(SearchFragment())
                 R.id.nav_downloads -> loadFragment(DownloadsFragment())
                 R.id.nav_profile -> loadFragment(ProfileFragment())
