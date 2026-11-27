@@ -1037,10 +1037,11 @@ class PlayerActivity : AppCompatActivity() {
                 playbackParameters = PlaybackParameters(currentSpeed)
 
                 if (!subtitlesEnabled) {
-                    val ts = this@PlayerActivity.trackSelector
-                    ts?.parameters = ts.buildUponParameters()
-                        .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
-                        .build()
+                    this@PlayerActivity.trackSelector?.let { ts ->
+                        ts.parameters = ts.buildUponParameters()
+                            .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
+                            .build()
+                    }
                 }
 
                 if (resumePositionMs > 0) {
