@@ -136,7 +136,6 @@ class WebViewActivity : AppCompatActivity() {
         settings.builtInZoomControls = true
         settings.displayZoomControls = false
         settings.mediaPlaybackRequiresUserGesture = true
-        settings.geolocationEnabled = false
         settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
 
         CookieManager.getInstance().setAcceptCookie(true)
