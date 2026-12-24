@@ -11,6 +11,7 @@ import androidx.core.app.NotificationCompat
 import kotlinx.coroutines.*
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
 import java.util.concurrent.TimeUnit
@@ -33,16 +34,26 @@ class DownloadService : Service() {
         const val EXTRA_ID = "download_id"
         const val EXTRA_POSTER = "download_poster"
         const val EXTRA_REFERER = "download_referer"
+        const val EXTRA_HEADERS = "download_headers"
 
         private val notificationIdCounter = AtomicInteger(2000)
 
-        fun start(context: Context, id: String, title: String, url: String, posterUrl: String, referer: String = "") {
+        fun start(
+            context: Context,
+            id: String,
+            title: String,
+            url: String,
+            posterUrl: String,
+            referer: String = "",
+            headersJson: String = ""
+        ) {
             val intent = Intent(context, DownloadService::class.java).apply {
                 putExtra(EXTRA_ID, id)
                 putExtra(EXTRA_TITLE, title)
                 putExtra(EXTRA_URL, url)
                 putExtra(EXTRA_POSTER, posterUrl)
                 putExtra(EXTRA_REFERER, referer)
+                putExtra(EXTRA_HEADERS, headersJson)
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 context.startForegroundService(intent)
@@ -65,6 +76,7 @@ class DownloadService : Service() {
         val id = intent.getStringExtra(EXTRA_ID) ?: System.currentTimeMillis().toString()
         val posterUrl = intent.getStringExtra(EXTRA_POSTER) ?: ""
         val referer = intent.getStringExtra(EXTRA_REFERER) ?: ""
+        val headersJson = intent.getStringExtra(EXTRA_HEADERS) ?: ""
 
         val notifId = notificationIdCounter.getAndIncrement()
 
@@ -79,7 +91,7 @@ class DownloadService : Service() {
         startForeground(notifId, notification)
 
         scope.launch {
-            downloadFile(id, title, url, posterUrl, referer, notifId)
+            downloadFile(id, title, url, posterUrl, referer, headersJson, notifId)
             stopForeground(STOP_FOREGROUND_DETACH)
             stopSelf(startId)
         }
@@ -87,7 +99,7 @@ class DownloadService : Service() {
         return START_NOT_STICKY
     }
 
-    private suspend fun downloadFile(id: String, title: String, url: String, posterUrl: String, referer: String, notifId: Int) {
+    private suspend fun downloadFile(id: String, title: String, url: String, posterUrl: String, referer: String, headersJson: String, notifId: Int) {
         val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
         try {
@@ -95,6 +107,21 @@ class DownloadService : Service() {
                 .addHeader("User-Agent", "Mozilla/5.0 (Linux; Android) AppleWebKit/537.36")
             if (referer.isNotEmpty()) {
                 requestBuilder.addHeader("Referer", referer)
+            }
+            if (headersJson.isNotBlank()) {
+                try {
+                    val headers = JSONObject(headersJson)
+                    val keys = headers.keys()
+                    while (keys.hasNext()) {
+                        val k = keys.next()
+                        if (k.equals("User-Agent", ignoreCase = true) ||
+                            k.equals("Referer", ignoreCase = true)
+                        ) continue
+                        val v = headers.optString(k, "")
+                        if (v.isNotBlank()) requestBuilder.addHeader(k, v)
+                    }
+                } catch (_: Exception) {
+                }
             }
             val response = client.newCall(requestBuilder.build()).execute()
 

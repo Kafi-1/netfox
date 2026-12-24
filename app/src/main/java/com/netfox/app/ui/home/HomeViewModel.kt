@@ -55,6 +55,20 @@ class HomeViewModel @Inject constructor(
             try {
                 if (forceRefresh) contentRepository.clearCache()
 
+                if (contentRepository.isUltimateSourceEnabled()) {
+                    val ultimateSections = contentRepository.loadUltimateHome()
+                    if (ultimateSections.isNotEmpty()) {
+                        loadedCategories.addAll(ultimateSections)
+                        _categories.value = loadedCategories.toList()
+                        val heroSection = ultimateSections.firstOrNull {
+                            it.name.contains("Featured", ignoreCase = true)
+                        } ?: ultimateSections.first()
+                        _heroContent.value = heroSection.contents.take(10)
+                        hasMoreData = false
+                        return@launch
+                    }
+                }
+
                 val index = contentRepository.loadIndex(forceRefresh)
                 if (index.isEmpty()) {
                     _error.value = contentRepository.getLastError()

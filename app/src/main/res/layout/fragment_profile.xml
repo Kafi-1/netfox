@@ -170,6 +170,34 @@
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
+            <!-- UltimateStream Settings -->
+            <LinearLayout
+                android:id="@+id/btnUltimateSettings"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:background="@drawable/bg_content_card"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:layout_marginBottom="8dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="UltimateStream Settings"
+                    android:textColor="@color/netflix_white"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="→"
+                    android:textColor="@color/netflix_text_secondary"
+                    android:textSize="18sp" />
+            </LinearLayout>
+
             <!-- Privacy Policy -->
             <LinearLayout
                 android:id="@+id/btnPrivacy"

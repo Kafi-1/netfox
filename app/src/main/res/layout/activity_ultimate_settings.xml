@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/netflix_black"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:id="@+id/btnSettingsBack"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_content_card"
+                android:padding="8dp"
+                android:src="@android:drawable/ic_menu_revert" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:text="UltimateStream Settings"
+                android:textColor="@color/netflix_white"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Configure the UltimateStream API source. Leave Base URL empty to use the built-in endpoints."
+            android:textColor="@color/netflix_text_secondary"
+            android:textSize="13sp" />
+
+        <Switch
+            android:id="@+id/switchUltimateEnabled"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Enable UltimateStream source"
+            android:textColor="@color/netflix_white"
+            android:textSize="15sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Route Mode"
+            android:textColor="@color/netflix_text_secondary"
+            android:textSize="13sp" />
+
+        <Spinner
+            android:id="@+id/spinnerRouteMode"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_input_field"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="Custom Base URL (optional)"
+            android:textColor="@color/netflix_text_secondary"
+            android:textSize="13sp" />
+
+        <EditText
+            android:id="@+id/etBaseUrl"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_input_field"
+            android:hint="https://example.com/"
+            android:inputType="textUri"
+            android:padding="12dp"
+            android:textColor="@color/netflix_white"
+            android:textColorHint="@color/netflix_light_gray"
+            android:textSize="14sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="Request Language"
+            android:textColor="@color/netflix_text_secondary"
+            android:textSize="13sp" />
+
+        <EditText
+            android:id="@+id/etLanguage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_input_field"
+            android:hint="en"
+            android:inputType="text"
+            android:padding="12dp"
+            android:textColor="@color/netflix_white"
+            android:textColorHint="@color/netflix_light_gray"
+            android:textSize="14sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="Authorization Token (optional)"
+            android:textColor="@color/netflix_text_secondary"
+            android:textSize="13sp" />
+
+        <EditText
+            android:id="@+id/etAuthToken"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_input_field"
+            android:hint="Bearer token"
+            android:inputType="text"
+            android:padding="12dp"
+            android:textColor="@color/netflix_white"
+            android:textColorHint="@color/netflix_light_gray"
+            android:textSize="14sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="Cookie Header (optional)"
+            android:textColor="@color/netflix_text_secondary"
+            android:textSize="13sp" />
+
+        <EditText
+            android:id="@+id/etCookie"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_input_field"
+            android:hint="key=value; key2=value2"
+            android:inputType="text"
+            android:padding="12dp"
+            android:textColor="@color/netflix_white"
+            android:textColorHint="@color/netflix_light_gray"
+            android:textSize="14sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="Referer Header (optional)"
+            android:textColor="@color/netflix_text_secondary"
+            android:textSize="13sp" />
+
+        <EditText
+            android:id="@+id/etReferer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_input_field"
+            android:hint="https://moviebox.ph/"
+            android:inputType="textUri"
+            android:padding="12dp"
+            android:textColor="@color/netflix_white"
+            android:textColorHint="@color/netflix_light_gray"
+            android:textSize="14sp" />
+
+        <Switch
+            android:id="@+id/switchForceStaging"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Force staging endpoints"
+            android:textColor="@color/netflix_white"
+            android:textSize="15sp" />
+
+        <Button
+            android:id="@+id/btnSaveSettings"
+            style="@style/NetflixButton"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="24dp"
+            android:text="Save Settings" />
+
+    </LinearLayout>
+</ScrollView>

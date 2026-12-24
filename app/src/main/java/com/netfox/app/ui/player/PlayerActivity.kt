@@ -48,6 +48,7 @@ import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.ui.DefaultTimeBar
 import androidx.media3.ui.TimeBar
 import okhttp3.OkHttpClient
+import org.json.JSONObject
 import java.util.concurrent.TimeUnit
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.netfox.app.R
@@ -1015,9 +1016,27 @@ class PlayerActivity : AppCompatActivity() {
             val dataSourceFactory = OkHttpDataSource.Factory(httpClient)
                 .setUserAgent("Mozilla/5.0 (Linux; Android ${Build.VERSION.RELEASE}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36")
 
+            val requestHeaders = HashMap<String, String>()
+            val headersJson = content?.headersJson
+            if (!headersJson.isNullOrBlank()) {
+                try {
+                    val obj = JSONObject(headersJson)
+                    val keys = obj.keys()
+                    while (keys.hasNext()) {
+                        val k = keys.next()
+                        if (k.equals("User-Agent", ignoreCase = true)) continue
+                        val v = obj.optString(k, "")
+                        if (v.isNotBlank()) requestHeaders[k] = v
+                    }
+                } catch (_: Exception) {
+                }
+            }
             val referer = content?.referer
-            if (!referer.isNullOrEmpty()) {
-                dataSourceFactory.setDefaultRequestProperties(mapOf("Referer" to referer))
+            if (!referer.isNullOrEmpty() && !requestHeaders.containsKey("Referer")) {
+                requestHeaders["Referer"] = referer
+            }
+            if (requestHeaders.isNotEmpty()) {
+                dataSourceFactory.setDefaultRequestProperties(requestHeaders)
             }
 
             val mediaSourceFactory = DefaultMediaSourceFactory(dataSourceFactory)

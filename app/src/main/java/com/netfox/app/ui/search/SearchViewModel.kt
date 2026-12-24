@@ -52,6 +52,14 @@ class SearchViewModel @Inject constructor(
             delay(300)
             _isLoading.value = true
 
+            val ultimateResults = contentRepository.searchUltimate(query)
+            if (ultimateResults != null && ultimateResults.isNotEmpty()) {
+                _results.value = ultimateResults
+                SearchHistoryManager.addQuery(getApplication(), query)
+                _isLoading.value = false
+                return@launch
+            }
+
             val isPremium = PrefsManager.isPremium(getApplication())
             val results = contentRepository.searchContent(query, isPremium)
             _results.value = results

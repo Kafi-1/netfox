@@ -14,6 +14,7 @@ import com.netfox.app.data.repository.AuthRepository
 import com.netfox.app.data.repository.AuthResult
 import com.netfox.app.databinding.FragmentProfileBinding
 import com.netfox.app.ui.pages.InfoPageActivity
+import com.netfox.app.ui.settings.SettingsActivity
 import com.netfox.app.ui.subscription.SubscriptionActivity
 import com.netfox.app.util.Constants
 import dagger.hilt.android.AndroidEntryPoint
@@ -53,6 +54,11 @@ class ProfileFragment : Fragment() {
         }
         binding.btnPayment.setOnClickListener {
             openInfoPage(InfoPageActivity.PAGE_PAYMENT)
+        }
+
+        // UltimateStream source settings
+        binding.btnUltimateSettings.setOnClickListener {
+            startActivity(Intent(requireContext(), SettingsActivity::class.java))
         }
 
         // Share App

@@ -18,7 +18,10 @@ data class Content(
     val referer: String = "",
     val season: String = "",
     val episodes: String = "",
-    val subtitleUrl: String = ""
+    val subtitleUrl: String = "",
+    val detailPath: String = "",
+    val source: String = "m3u",
+    val headersJson: String = ""
 ) : Parcelable
 
 enum class ContentType {

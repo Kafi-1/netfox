@@ -5,6 +5,7 @@ import com.netfox.app.data.local.ContentCacheManager
 import com.netfox.app.data.model.Category
 import com.netfox.app.data.model.Content
 import com.netfox.app.data.parser.M3UParser
+import com.netfox.app.data.ultimate.UltimateStreamRepository
 import com.netfox.app.util.Constants
 import com.netfox.app.util.NetworkUtil
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -22,7 +23,8 @@ import javax.inject.Singleton
 
 @Singleton
 class ContentRepository @Inject constructor(
-    @ApplicationContext private val context: Context
+    @ApplicationContext private val context: Context,
+    private val ultimateRepository: UltimateStreamRepository
 ) {
 
     private val client = OkHttpClient.Builder()
@@ -201,6 +203,27 @@ class ContentRepository @Inject constructor(
         categoryIndex = null
         loadedCategories.clear()
     }
+
+    suspend fun loadUltimateHome(): List<Category> {
+        if (!ultimateRepository.isEnabled()) return emptyList()
+        return try {
+            val sections = ultimateRepository.fetchHome()
+            sections.map { section ->
+                val contents = section.items.map { it.toContent() }
+                Category(name = section.title, contents = contents, totalCount = contents.size)
+            }.filter { it.contents.isNotEmpty() }
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    suspend fun searchUltimate(query: String): List<Content>? {
+        if (!ultimateRepository.isEnabled()) return null
+        val result = ultimateRepository.search(query, page = 0) ?: return null
+        return result.items.map { it.toContent() }.take(100)
+    }
+
+    fun isUltimateSourceEnabled(): Boolean = ultimateRepository.isEnabled()
 
     private fun fetchUrl(url: String): String? {
         return try {
