@@ -48,7 +48,10 @@ data class UltimateStream(
     val codec: String = "",
     val sizeBytes: Long = 0L,
     val durationMs: Long = 0L,
-    val downloadUrl: String = ""
+    val downloadUrl: String = "",
+    val vipLocked: Boolean = false,
+    val signCookie: String = "",
+    val signHeaderKey: String = ""
 ) {
     val qualityLabel: String
         get() = listOf(quality, resolution, format).firstOrNull { it.isNotBlank() } ?: "Auto"
@@ -59,6 +62,7 @@ data class UltimatePlayInfo(
     val subtitles: List<UltimateCaption> = emptyList(),
     val limited: Boolean = false,
     val limitedCode: String = "",
+    val vipLocked: Boolean = false,
     val message: String = "",
     val referer: String = "",
     val headers: Map<String, String> = emptyMap()

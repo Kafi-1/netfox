@@ -38,11 +38,7 @@ object UltimateParser {
                 val secTitle = sec.optStringAny("title", "name", "type", "label")
                     .ifBlank { secKey.ifBlank { "Section ${sections.size + 1}" } }
                 if (AdultFilter.isBlockedSection(secKey, secTitle)) continue
-                val itemsArr = firstArray(sec, arrayOf("items", "subjects", "subjectList", "list", "banners", "results"))
-                    ?: continue
-                val parsed = parseSubjectArray(itemsArr)
-                    .filter { !AdultFilter.isAdultSubject(it) }
-                    .distinctBy { it.displayId }
+                val parsed = parseSectionItems(sec)
                 if (parsed.isNotEmpty()) {
                     sections.add(UltimateSection(cleanTitle(secTitle), secKey, parsed))
                 }
@@ -69,6 +65,32 @@ object UltimateParser {
         }
 
         return sections.filter { it.items.isNotEmpty() }
+    }
+
+    private fun parseSectionItems(sec: JSONObject): List<UltimateSubject> {
+        val arrays = mutableListOf<JSONArray>()
+        sec.optJSONArray("subjects")?.let { arrays.add(it) }
+        sec.optJSONObject("banner")?.optJSONArray("items")?.let { arrays.add(it) }
+        sec.optJSONObject("customData")?.optJSONArray("items")?.let { arrays.add(it) }
+        firstArray(sec, arrayOf("items", "subjectList", "list", "banners", "results"))?.let { arrays.add(it) }
+
+        val out = mutableListOf<UltimateSubject>()
+        for (arr in arrays) {
+            for (i in 0 until arr.length()) {
+                val raw = arr.optJSONObject(i) ?: continue
+                if (raw.optJSONObject("subject") == null) {
+                    val sid = raw.optStringAny("subjectId", "id")
+                    if (sid == "0" || raw.optIntAny("subjectType") == 0) continue
+                }
+                val subject = parseSubject(raw) ?: continue
+                if (subject.displayId.isBlank() && subject.title.isBlank()) continue
+                if (subject.id == "0" && subject.detailPath.isBlank()) continue
+                out.add(subject)
+            }
+        }
+        return out
+            .filter { !AdultFilter.isAdultSubject(it) }
+            .distinctBy { it.displayId }
     }
 
     fun parseSearch(json: JSONObject): UltimateSearchResult {
@@ -111,7 +133,61 @@ object UltimateParser {
                 )
             }
         }
+
+        val resource = root.optJSONObject("resource") ?: json.optJSONObject("resource")
+        val seasons = resource?.optJSONArray("seasons")
+        if (seasons != null && seasons.length() > 0) {
+            val id = subject.id.ifBlank { subject.detailPath }
+            val eps = mutableListOf<UltimateEpisode>()
+            var maxSeason = subject.season
+            var maxEpisodeCount = subject.totalEpisodes
+            for (i in 0 until seasons.length()) {
+                val s = seasons.optJSONObject(i) ?: continue
+                val se = s.optIntAny("se", "season", "seasonNumber").let { if (it > 0) it else i + 1 }
+                val maxEp = s.optIntAny("maxEp", "episodeCount", "totalEpisodes")
+                if (maxEp <= 0) continue
+                if (se > maxSeason) maxSeason = se
+                if (maxEp > maxEpisodeCount) maxEpisodeCount = maxEp
+                for (n in 1..maxEp) {
+                    eps.add(
+                        UltimateEpisode(
+                            id = "${id}_s${se}_e$n",
+                            subjectId = id,
+                            seasonNumber = se,
+                            episodeNumber = n,
+                            title = "Episode $n"
+                        )
+                    )
+                }
+            }
+            if (eps.isNotEmpty()) {
+                subject = subject.copy(
+                    episodes = eps.distinctBy { "${it.seasonNumber}_${it.episodeNumber}" }
+                        .sortedWith(compareBy<UltimateEpisode> { it.seasonNumber }.thenBy { it.episodeNumber }),
+                    season = maxSeason,
+                    totalEpisodes = maxEpisodeCount
+                )
+            }
+        }
+
+        val metadata = root.optJSONObject("metadata")
+        if (metadata != null) {
+            val description = metadata.optStringAny("description", "overview")
+            val image = metadata.imageUrlAny("image", "cover", "poster")
+            subject = subject.copy(
+                title = subject.title.ifBlank { metadata.optStringAny("title", "name") },
+                overview = subject.overview.ifBlank { description },
+                posterUrl = subject.posterUrl.ifBlank { image },
+                backdropUrl = subject.backdropUrl.ifBlank { image }
+            )
+        }
         return subject
+    }
+
+    fun parseCaptions(json: JSONObject): List<UltimateCaption> {
+        val root = json.dataObject()
+        val arr = firstArray(root, captionKeys) ?: firstArray(json, captionKeys)
+        return parseCaptionArray(arr)
     }
 
     fun parsePlayInfo(json: JSONObject): UltimatePlayInfo {
@@ -127,16 +203,24 @@ object UltimateParser {
         } ?: root
 
         val directDataArr = json.dataArrayOrNull()
-        val streamArr = firstArray(playObj, streamKeys)
-            ?: firstArray(root, streamKeys)
-            ?: directDataArr
+        val streamArrays = mutableListOf<JSONArray>()
+        firstArray(playObj, streamKeys)?.let { streamArrays.add(it) }
+        if (root !== playObj) firstArray(root, streamKeys)?.let { streamArrays.add(it) }
+        for (k in arrayOf("dash", "hls", "videos", "mp4")) {
+            playObj.optJSONArray(k)?.let { streamArrays.add(it) }
+            if (root !== playObj) root.optJSONArray(k)?.let { streamArrays.add(it) }
+        }
+        directDataArr?.let { streamArrays.add(it) }
         val captionArr = firstArray(playObj, captionKeys) ?: firstArray(root, captionKeys)
 
-        val streams = parseStreamArray(streamArr)
+        val allStreams = streamArrays.flatMap { parseStreamArray(it) }.distinctBy { it.url }
+        val freeStreams = allStreams.filter { !it.vipLocked }
+        val streams = if (freeStreams.isNotEmpty()) freeStreams else allStreams
         val captions = parseCaptionArray(captionArr)
 
         val limited = playObj.optBooleanAny("limited") || root.optBooleanAny("limited")
         val limitedCode = playObj.optStringAny("limitedCode").ifBlank { root.optStringAny("limitedCode") }
+        val vipLocked = playObj.optBooleanAny("vipLocked") || root.optBooleanAny("vipLocked")
         val hasResource = if (playObj.has("hasResource")) playObj.optBooleanAny("hasResource") else true
 
         var message = playObj.optStringAny("message", "msg")
@@ -146,11 +230,12 @@ object UltimateParser {
             message = when {
                 limited -> "Playback is temporarily restricted for this title."
                 !hasResource -> "This video isn't available to play yet."
+                vipLocked -> "This title requires a VIP subscription to play."
                 else -> "Unable to load this video right now. Please try again."
             }
         }
 
-        return UltimatePlayInfo(streams, captions, limited, limitedCode, message)
+        return UltimatePlayInfo(streams, captions, limited, limitedCode, vipLocked, message)
     }
 
     fun parseSubject(raw: JSONObject): UltimateSubject? {
@@ -203,6 +288,16 @@ object UltimateParser {
 
         val staff = parseStaff(o.optJSONArray("staffList") ?: o.optJSONArray("staff"))
 
+        val rawType = o.optStringAny("subjectType", "contentType", "type", "category")
+            .ifBlank { raw.optStringAny("subjectType", "type") }
+        val contentType = when (rawType.trim().lowercase()) {
+            "1" -> "movie"
+            "2" -> "series"
+            "3" -> "anime"
+            "4" -> "show"
+            else -> rawType
+        }
+
         return UltimateSubject(
             id = id,
             detailPath = detailPath,
@@ -215,8 +310,7 @@ object UltimateParser {
             rating = o.optStringAny("rating", "score", "imdbRatingValue")
                 .ifBlank { raw.optStringAny("rating", "score", "imdbRatingValue") },
             genres = genres,
-            contentType = o.optStringAny("subjectType", "contentType", "type", "category")
-                .ifBlank { raw.optStringAny("subjectType", "type") },
+            contentType = contentType,
             totalEpisodes = totalEpisodes,
             season = season,
             durationMinutes = o.optIntAny("duration", "durationMinutes"),
@@ -296,7 +390,7 @@ object UltimateParser {
         val out = mutableListOf<UltimateStream>()
         for (i in 0 until arr.length()) {
             val o = arr.optJSONObject(i) ?: continue
-            var url = normalizeUrl(
+            val url = normalizeUrl(
                 o.optStringAny("url", "playUrl", "streamUrl", "file", "downloadUrl", "link", "src")
             )
             if (url.isBlank()) continue
@@ -307,6 +401,8 @@ object UltimateParser {
             val resolution = o.optStringAny("res", "resolution", "resolutions")
             val format = o.optStringAny("format", "codec", "codecName").ifBlank { detectFormat(url) }
             val download = normalizeUrl(o.optStringAny("downloadUrl", "download"))
+            val rawDuration = o.optLongAny("duration", "durationMs")
+            val durationMs = if (rawDuration in 1L..100000L) rawDuration * 1000L else rawDuration
 
             out.add(
                 UltimateStream(
@@ -317,8 +413,11 @@ object UltimateParser {
                     format = format,
                     codec = o.optStringAny("codec", "codecName"),
                     sizeBytes = o.optLongAny("size", "sizeBytes"),
-                    durationMs = o.optLongAny("duration", "durationMs"),
-                    downloadUrl = if (download.startsWith("http")) download else ""
+                    durationMs = durationMs,
+                    downloadUrl = if (download.startsWith("http")) download else "",
+                    vipLocked = o.optBooleanAny("vipLocked", "vip", "isVip"),
+                    signCookie = o.optStringAny("signCookie"),
+                    signHeaderKey = o.optStringAny("signHeaderKey")
                 )
             )
         }

@@ -58,7 +58,7 @@ class UltimateStreamRepository @Inject constructor(
         episode: UltimateEpisode? = null
     ): UltimatePlayInfo? = withContext(Dispatchers.IO) {
         val season = episode?.seasonNumber ?: subject.season
-        val number = episode?.episodeNumber ?: 1
+        val number = episode?.episodeNumber ?: if (subject.season > 0 || subject.totalEpisodes > 1) 1 else 0
         try {
             api.fetchPlayInfo(
                 config = ApiConfigManager.getConfig(context),
