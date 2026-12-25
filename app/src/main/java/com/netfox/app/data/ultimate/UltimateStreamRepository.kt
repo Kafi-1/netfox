@@ -73,11 +73,14 @@ class UltimateStreamRepository @Inject constructor(
         }
     }
 
-    fun headersJsonFor(info: UltimatePlayInfo): String {
+    fun headersJsonFor(info: UltimatePlayInfo, stream: UltimateStream? = null): String {
         val map = LinkedHashMap<String, String>()
         map["User-Agent"] = UltimateStreamApi.USER_AGENT
         for ((k, v) in info.headers) {
             if (v.isNotBlank()) map[k] = v
+        }
+        if (stream != null && stream.signHeaderKey.isNotBlank() && stream.signCookie.isNotBlank()) {
+            map[stream.signHeaderKey] = stream.signCookie
         }
         val config = ApiConfigManager.getConfig(context)
         if (info.referer.isNotBlank()) {

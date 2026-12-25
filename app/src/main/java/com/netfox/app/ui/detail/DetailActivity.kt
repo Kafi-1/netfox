@@ -11,9 +11,7 @@ import androidx.lifecycle.lifecycleScope
 import com.bumptech.glide.Glide
 import com.netfox.app.R
 import com.netfox.app.data.local.FavoritesManager
-import com.netfox.app.data.local.PrefsManager
 import com.netfox.app.data.model.Content
-import com.netfox.app.data.repository.ContentRepository
 import com.netfox.app.data.ultimate.SOURCE_ULTIMATE
 import com.netfox.app.data.ultimate.UltimateEpisode
 import com.netfox.app.data.ultimate.UltimatePlayInfo
@@ -23,7 +21,6 @@ import com.netfox.app.data.ultimate.UltimateSubject
 import com.netfox.app.databinding.ActivityDetailBinding
 import com.netfox.app.ui.downloads.DownloadService
 import com.netfox.app.ui.player.PlayerActivity
-import com.netfox.app.ui.subscription.SubscriptionActivity
 import com.netfox.app.util.Constants
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
@@ -36,9 +33,6 @@ class DetailActivity : AppCompatActivity() {
     private lateinit var binding: ActivityDetailBinding
     private var currentContent: Content? = null
     private var ultimateSubject: UltimateSubject? = null
-
-    @Inject
-    lateinit var contentRepository: ContentRepository
 
     @Inject
     lateinit var ultimateStreamRepository: UltimateStreamRepository
@@ -73,8 +67,6 @@ class DetailActivity : AppCompatActivity() {
 
     private fun setupUI(content: Content) {
         val isUltimate = content.source == SOURCE_ULTIMATE
-        val isPremium = PrefsManager.isPremium(this)
-        val isAccessible = isUltimate || contentRepository.isContentAccessible(content, isPremium)
 
         loadImage(content.posterUrl)
 
@@ -84,11 +76,7 @@ class DetailActivity : AppCompatActivity() {
         binding.tvLanguage.text = content.language
         binding.tvCategory.text = if (content.category.isNotBlank()) "Genre: ${content.category}" else ""
 
-        binding.tvBadge.text = when {
-            isUltimate -> "ULTIMATE"
-            isAccessible -> getString(R.string.free_badge)
-            else -> getString(R.string.premium_badge)
-        }
+        binding.tvBadge.text = if (isUltimate) "ULTIMATE" else "MOVIEBOX"
 
         binding.btnPlay.setOnClickListener {
             if (isUltimate) {
@@ -99,25 +87,19 @@ class DetailActivity : AppCompatActivity() {
                     Toast.makeText(this, "Loading details...", Toast.LENGTH_SHORT).show()
                     loadUltimateDetail(buildSeedSubject(content))
                 }
-            } else if (isAccessible) {
-                playContent(content, isPremium)
             } else {
-                showPremiumRequired("Watch this content")
+                resolveLegacyToUltimate(content)
             }
         }
 
-        if (isPremium || isUltimate) {
+        if (isUltimate) {
             binding.btnDownload.visibility = View.VISIBLE
             binding.btnDownload.setOnClickListener {
-                if (isUltimate) {
-                    val subject = ultimateSubject
-                    if (subject != null) {
-                        chooseUltimateEpisode(subject) { ep -> resolveUltimate(subject, ep, true) }
-                    } else {
-                        Toast.makeText(this, "Loading details...", Toast.LENGTH_SHORT).show()
-                    }
+                val subject = ultimateSubject
+                if (subject != null) {
+                    chooseUltimateEpisode(subject) { ep -> resolveUltimate(subject, ep, true) }
                 } else {
-                    startDownload(content)
+                    Toast.makeText(this, "Loading details...", Toast.LENGTH_SHORT).show()
                 }
             }
         } else {
@@ -315,7 +297,7 @@ class DetailActivity : AppCompatActivity() {
             streamUrl = stream.url,
             referer = info.referer,
             subtitleUrl = pickSubtitle(info),
-            headersJson = ultimateStreamRepository.headersJsonFor(info),
+            headersJson = ultimateStreamRepository.headersJsonFor(info, stream),
             quality = stream.qualityLabel,
             category = subject.genres.joinToString(", ").ifBlank { base?.category ?: "" },
             year = subject.year.ifBlank { base?.year ?: "" },
@@ -348,24 +330,26 @@ class DetailActivity : AppCompatActivity() {
             url = url,
             posterUrl = subject.posterUrl,
             referer = info.referer,
-            headersJson = ultimateStreamRepository.headersJsonFor(info)
+            headersJson = ultimateStreamRepository.headersJsonFor(info, stream)
         )
     }
 
-    private fun startDownload(content: Content) {
-        if (content.streamUrl.isEmpty()) {
-            Toast.makeText(this, "No stream URL available", Toast.LENGTH_SHORT).show()
-            return
+    private fun resolveLegacyToUltimate(content: Content) {
+        lifecycleScope.launch {
+            Toast.makeText(this@DetailActivity, "Looking up on MovieBox...", Toast.LENGTH_SHORT).show()
+            val results = ultimateStreamRepository.search(content.title, page = 0)?.items.orEmpty()
+            val match = results.firstOrNull { it.title.equals(content.title, ignoreCase = true) }
+                ?: results.firstOrNull()
+            if (match != null) {
+                startActivity(
+                    Intent(this@DetailActivity, DetailActivity::class.java)
+                        .putExtra("content", match.toContent())
+                )
+                finish()
+            } else {
+                Toast.makeText(this@DetailActivity, "Not found on MovieBox", Toast.LENGTH_LONG).show()
+            }
         }
-        Toast.makeText(this, "Download started: ${content.title}", Toast.LENGTH_SHORT).show()
-        DownloadService.start(
-            context = this,
-            id = content.id,
-            title = content.title,
-            url = content.streamUrl,
-            posterUrl = content.posterUrl,
-            referer = content.referer
-        )
     }
 
     private fun shareContent(content: Content) {
@@ -376,44 +360,5 @@ class DetailActivity : AppCompatActivity() {
             putExtra(Intent.EXTRA_TEXT, shareText)
         }
         startActivity(Intent.createChooser(intent, "Share via"))
-    }
-
-    private fun playContent(content: Content, isPremium: Boolean) {
-        if (isPremium) {
-            showQualityPicker(content)
-        } else {
-            val intent = Intent(this, PlayerActivity::class.java).apply {
-                putExtra("content", content)
-                putExtra("show_ad", true)
-                putExtra("max_quality", Constants.QUALITY_720P)
-            }
-            startActivity(intent)
-        }
-    }
-
-    private fun showQualityPicker(content: Content) {
-        val qualities = Constants.PREMIUM_QUALITIES.toTypedArray()
-        AlertDialog.Builder(this, R.style.Theme_NetFox)
-            .setTitle("Select Quality")
-            .setItems(qualities) { _, which ->
-                val intent = Intent(this, PlayerActivity::class.java).apply {
-                    putExtra("content", content)
-                    putExtra("show_ad", false)
-                    putExtra("max_quality", qualities[which])
-                }
-                startActivity(intent)
-            }
-            .show()
-    }
-
-    private fun showPremiumRequired(feature: String) {
-        AlertDialog.Builder(this, R.style.Theme_NetFox)
-            .setTitle("Premium Required")
-            .setMessage("$feature is available for Premium users only. Upgrade now to unlock all features.")
-            .setPositiveButton("Upgrade") { _, _ ->
-                startActivity(Intent(this, SubscriptionActivity::class.java))
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
     }
 }

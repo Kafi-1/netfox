@@ -32,7 +32,7 @@ class SearchFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        adapter = ContentCardAdapter { content -> openDetail(content) }
+        adapter = ContentCardAdapter({ content -> openDetail(content) }, gridColumns = 3)
         binding.rvResults.apply {
             layoutManager = GridLayoutManager(context, 3)
             adapter = this@SearchFragment.adapter

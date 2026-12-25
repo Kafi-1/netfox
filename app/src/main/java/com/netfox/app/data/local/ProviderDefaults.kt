@@ -23,7 +23,28 @@ import com.netfox.app.util.UrlGuard
  */
 object ProviderDefaults {
 
+    private const val MOBILE_UA =
+        "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) " +
+            "Chrome/126.0.0.0 Mobile Safari/537.36"
+
     fun providers(): List<StreamingProvider> = buildList {
+        // ============================================================ NETMIRROR (in-app web app)
+        add(p(
+            "netmirror", "NetMirror", "https://netmirror.app/",
+            cats = listOf(ProviderCategory.HOLLYWOOD_MOVIES, ProviderCategory.ENGLISH_MOVIES,
+                ProviderCategory.ENGLISH_TV, ProviderCategory.INTERNATIONAL_MOVIES,
+                ProviderCategory.INTERNATIONAL_TV, ProviderCategory.HINDI_MOVIES,
+                ProviderCategory.BOLLYWOOD_MOVIES, ProviderCategory.HINDI_WEB_SERIES,
+                ProviderCategory.BENGALI_MOVIES, ProviderCategory.ANIME_JAPANESE,
+                ProviderCategory.ANIME_HINDI_DUB),
+            desc = "NetMirror — Netflix-style movies, series and anime inside the in-app browser.",
+            languages = listOf("english", "hindi", "bengali"),
+            featured = true,
+            allowedDomains = listOf("netmirror.app", "netmirror.gg", "net11.cc"),
+            userAgent = MOBILE_UA,
+            status = VerificationStatus.WEBVIEW_TESTED
+        ))
+
         // ============================================================ GLOBAL MOVIES & SERIES
         add(p(
             "tubi", "Tubi", "https://tubitv.com/",
@@ -676,6 +697,8 @@ object ProviderDefaults {
         languages: List<String> = emptyList(),
         free: Boolean = true,
         region: Boolean = false,
+        allowedDomains: List<String>? = null,
+        userAgent: String = "",
         status: VerificationStatus = VerificationStatus.WEBSITE_REACHABLE
     ): StreamingProvider = StreamingProvider(
         providerId = id,
@@ -690,11 +713,12 @@ object ProviderDefaults {
         isEnabled = true,
         isFavorite = false,
         isFeatured = featured,
-        allowedDomains = UrlGuard.defaultAllowedDomains(url),
+        allowedDomains = allowedDomains ?: UrlGuard.defaultAllowedDomains(url),
         directMediaUrl = "",
         languages = languages,
         hasFreeContent = free,
         regionRestricted = region,
+        userAgent = userAgent,
         verificationStatus = status
     )
 }

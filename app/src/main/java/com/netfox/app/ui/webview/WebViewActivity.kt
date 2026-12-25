@@ -13,6 +13,7 @@ import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
+import android.webkit.URLUtil
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
@@ -25,7 +26,9 @@ import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import com.netfox.app.R
 import com.netfox.app.data.model.StreamingProvider
+import com.netfox.app.ui.downloads.DownloadService
 import com.netfox.app.util.UrlGuard
+import org.json.JSONObject
 
 /**
  * In-app browser used by the Streaming Hub (playback mode WEBVIEW).
@@ -137,12 +140,36 @@ class WebViewActivity : AppCompatActivity() {
         settings.displayZoomControls = false
         settings.mediaPlaybackRequiresUserGesture = true
         settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+        if (provider.userAgent.isNotBlank()) {
+            settings.userAgentString = provider.userAgent
+        }
 
         CookieManager.getInstance().setAcceptCookie(true)
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true)
 
         webView.webViewClient = AppWebViewClient()
         webView.webChromeClient = AppChromeClient()
+        webView.setDownloadListener { url, userAgent, contentDisposition, mimetype, _ ->
+            if (UrlGuard.isHttpUrl(url)) {
+                val fileName = URLUtil.guessFileName(url, contentDisposition, mimetype)
+                val pageUrl = webView.url ?: provider.websiteUrl
+                val headers = JSONObject().apply {
+                    put("User-Agent", userAgent)
+                    put("Referer", pageUrl)
+                    CookieManager.getInstance().getCookie(url)?.let { put("Cookie", it) }
+                }.toString()
+                DownloadService.start(
+                    context = this,
+                    id = url.hashCode().toString(),
+                    title = fileName,
+                    url = url,
+                    posterUrl = "",
+                    referer = pageUrl,
+                    headersJson = headers
+                )
+                Toast.makeText(this, "Download started: $fileName", Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     private fun setupToolbar() {

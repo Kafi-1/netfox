@@ -197,6 +197,7 @@ object ProviderRegistry {
         put("languages", JSONArray(p.languages))
         put("hasFreeContent", p.hasFreeContent)
         put("regionRestricted", p.regionRestricted)
+        put("userAgent", p.userAgent)
         put("verificationStatus", p.verificationStatus.name)
     }
 
@@ -222,6 +223,7 @@ object ProviderRegistry {
         languages = readStringList(o.optJSONArray("languages")),
         hasFreeContent = o.optBoolean("hasFreeContent", true),
         regionRestricted = o.optBoolean("regionRestricted", false),
+        userAgent = o.optString("userAgent", ""),
         verificationStatus = try {
             VerificationStatus.valueOf(
                 o.optString("verificationStatus", VerificationStatus.UNVERIFIED.name)

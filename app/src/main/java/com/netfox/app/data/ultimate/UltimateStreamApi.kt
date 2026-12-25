@@ -175,7 +175,7 @@ class UltimateStreamApi {
                         if (captions.isNotEmpty()) info = info.copy(subtitles = captions)
                     }
                     return info.copy(
-                        referer = "$refererOrigin/movies/$detailPath",
+                        referer = "$refererOrigin/",
                         headers = mediaHeaders(config, refererOrigin)
                     )
                 }

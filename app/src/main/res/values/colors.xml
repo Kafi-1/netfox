@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Core Netflix palette -->
     <color name="netflix_black">#FF000000</color>
-    <color name="netflix_dark">#FF141414</color>
+    <color name="netflix_bg">#FF0B0B0B</color>
+    <color name="netflix_dark">#FF121212</color>
     <color name="netflix_dark_gray">#FF1F1F1F</color>
     <color name="netflix_gray">#FF2D2D2D</color>
-    <color name="netflix_light_gray">#FF808080</color>
+    <color name="netflix_light_gray">#FF8C8C8C</color>
     <color name="netflix_red">#FFE50914</color>
     <color name="netflix_red_dark">#FFB20710</color>
     <color name="netflix_white">#FFFFFFFF</color>
@@ -12,6 +14,18 @@
     <color name="netflix_card_bg">#FF1A1A1A</color>
     <color name="netflix_overlay">#99000000</color>
     <color name="netflix_gold">#FFFFD700</color>
+
+    <!-- Surfaces, buttons, dividers -->
+    <color name="netflix_surface">#FF141414</color>
+    <color name="netflix_surface_variant">#FF1F1F1F</color>
+    <color name="netflix_outline">#FF2E2E2E</color>
+    <color name="netflix_button_secondary">#FF2B2B2B</color>
+    <color name="netflix_button_secondary_pressed">#FF3A3A3A</color>
+    <color name="netflix_divider">#FF262626</color>
+    <color name="netflix_ripple">#33FFFFFF</color>
+    <color name="netflix_badge_bg">#CC1F1F1F</color>
+
+    <!-- Shimmer -->
     <color name="shimmer_base">#FF1A1A1A</color>
     <color name="shimmer_highlight">#FF2D2D2D</color>
     <color name="shimmer_glow">#33E50914</color>

@@ -12,6 +12,7 @@ import androidx.core.widget.NestedScrollView
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.netfox.app.data.local.ProviderRegistry
 import com.netfox.app.data.local.WatchHistoryManager
 import com.netfox.app.data.model.Category
 import com.netfox.app.data.model.Content
@@ -19,6 +20,7 @@ import com.netfox.app.databinding.FragmentHomeBinding
 import com.netfox.app.ui.detail.DetailActivity
 import com.netfox.app.ui.home.adapters.ContentRowAdapter
 import com.netfox.app.ui.home.adapters.HeroBannerAdapter
+import com.netfox.app.ui.webview.WebViewActivity
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -67,12 +69,28 @@ class HomeFragment : Fragment() {
             openDetail(content)
         }
         binding.heroPager.adapter = heroAdapter
+        binding.heroPager.registerOnPageChangeCallback(object : androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback() {
+            override fun onPageSelected(position: Int) {
+                currentHeroPage = position
+                binding.tvHeroTitle.text = heroAdapter.getItemOrNull(position)?.title ?: ""
+            }
+        })
 
         binding.btnHeroPlay.setOnClickListener {
             heroAdapter.getItemOrNull(currentHeroPage)?.let { openDetail(it) }
         }
         binding.btnHeroInfo.setOnClickListener {
             heroAdapter.getItemOrNull(currentHeroPage)?.let { openDetail(it) }
+        }
+        binding.btnNetMirror.setOnClickListener { openNetMirror() }
+    }
+
+    private fun openNetMirror() {
+        val provider = ProviderRegistry.getById(requireContext(), "netmirror")
+        if (provider != null) {
+            WebViewActivity.start(requireContext(), provider)
+        } else {
+            Toast.makeText(context, "NetMirror source not available", Toast.LENGTH_SHORT).show()
         }
     }
 

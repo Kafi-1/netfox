@@ -8,7 +8,8 @@
     <androidx.core.widget.NestedScrollView
         android:id="@+id/nestedScroll"
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:clipToPadding="false">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -45,16 +46,15 @@
                     android:textColor="@color/netflix_text_secondary"
                     android:textSize="15sp" />
 
-                <Button
+                <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/btnRetry"
+                    style="@style/NetFoxButtonPrimary"
                     android:layout_width="wrap_content"
-                    android:layout_height="40dp"
-                    android:layout_marginTop="12dp"
-                    android:background="@drawable/bg_btn_netflix"
-                    android:paddingStart="24dp"
-                    android:paddingEnd="24dp"
+                    android:layout_height="44dp"
+                    android:layout_marginTop="16dp"
+                    android:paddingStart="32dp"
+                    android:paddingEnd="32dp"
                     android:text="Retry"
-                    android:textColor="@color/netflix_white"
                     android:textSize="14sp" />
 
             </LinearLayout>
@@ -80,15 +80,48 @@
 
                     <View
                         android:layout_width="match_parent"
-                        android:layout_height="80dp"
+                        android:layout_height="96dp"
                         android:layout_gravity="top"
                         android:background="@drawable/gradient_top" />
 
                     <View
                         android:layout_width="match_parent"
-                        android:layout_height="120dp"
+                        android:layout_height="220dp"
                         android:layout_gravity="bottom"
-                        android:background="@drawable/gradient_bottom" />
+                        android:background="@drawable/gradient_hero" />
+
+                    <!-- Brand -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="top|start"
+                        android:fontFamily="sans-serif-black"
+                        android:letterSpacing="0.12"
+                        android:paddingStart="20dp"
+                        android:paddingTop="18dp"
+                        android:text="NETFOX"
+                        android:textColor="@color/netflix_red"
+                        android:textSize="22sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/btnNetMirror"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="top|end"
+                        android:layout_marginTop="18dp"
+                        android:layout_marginEnd="16dp"
+                        android:background="@drawable/bg_quality_badge"
+                        android:fontFamily="sans-serif-medium"
+                        android:letterSpacing="0.06"
+                        android:paddingStart="10dp"
+                        android:paddingTop="4dp"
+                        android:paddingEnd="10dp"
+                        android:paddingBottom="4dp"
+                        android:text="NETMIRROR"
+                        android:textColor="@color/netflix_white"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -96,45 +129,46 @@
                         android:layout_gravity="bottom"
                         android:gravity="center_horizontal"
                         android:orientation="vertical"
-                        android:padding="@dimen/spacing_md">
+                        android:paddingStart="@dimen/spacing_md"
+                        android:paddingEnd="@dimen/spacing_md"
+                        android:paddingBottom="20dp">
 
                         <TextView
                             android:id="@+id/tvHeroTitle"
-                            android:layout_width="wrap_content"
+                            style="@style/TextAppearance.NetFox.Hero"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:textColor="@color/netflix_white"
-                            android:textSize="@dimen/text_hero"
-                            android:textStyle="bold"
-                            android:gravity="center" />
+                            android:ellipsize="end"
+                            android:gravity="center"
+                            android:maxLines="2" />
 
                         <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/spacing_sm"
+                            android:layout_marginTop="@dimen/spacing_md"
+                            android:gravity="center"
                             android:orientation="horizontal">
 
-                            <Button
+                            <androidx.appcompat.widget.AppCompatButton
                                 android:id="@+id/btnHeroPlay"
+                                style="@style/NetFoxButtonPrimary"
                                 android:layout_width="wrap_content"
-                                android:layout_height="40dp"
-                                android:background="@drawable/bg_btn_netflix"
-                                android:paddingStart="16dp"
-                                android:paddingEnd="16dp"
+                                android:layout_height="@dimen/hero_button_height"
+                                android:paddingStart="32dp"
+                                android:paddingEnd="32dp"
                                 android:text="▶  Play"
-                                android:textColor="@color/netflix_white"
-                                android:textSize="14sp" />
+                                android:textSize="15sp" />
 
-                            <Button
+                            <androidx.appcompat.widget.AppCompatButton
                                 android:id="@+id/btnHeroInfo"
+                                style="@style/NetFoxButtonSecondary"
                                 android:layout_width="wrap_content"
-                                android:layout_height="40dp"
+                                android:layout_height="@dimen/hero_button_height"
                                 android:layout_marginStart="12dp"
-                                android:background="@drawable/bg_input_field"
-                                android:paddingStart="16dp"
-                                android:paddingEnd="16dp"
-                                android:text="ℹ  Info"
-                                android:textColor="@color/netflix_white"
-                                android:textSize="14sp" />
+                                android:paddingStart="24dp"
+                                android:paddingEnd="24dp"
+                                android:text="More Info"
+                                android:textSize="15sp" />
 
                         </LinearLayout>
                     </LinearLayout>
@@ -146,9 +180,10 @@
                     android:id="@+id/rvContentRows"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/spacing_md"
+                    android:layout_marginTop="@dimen/spacing_sm"
                     android:clipToPadding="false"
-                    android:nestedScrollingEnabled="false" />
+                    android:nestedScrollingEnabled="false"
+                    android:paddingBottom="@dimen/spacing_sm" />
 
                 <!-- Loading More Indicator -->
                 <ProgressBar

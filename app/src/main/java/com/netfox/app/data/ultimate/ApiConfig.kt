@@ -34,12 +34,24 @@ object ApiConfigManager {
     private const val KEY_COOKIE = "api_cookie"
     private const val KEY_REFERER = "api_referer"
     private const val KEY_FORCE_STAGING = "api_force_staging"
+    private const val KEY_ENABLED_DEFAULT_V2 = "ultimate_enabled_default_v2"
 
     private fun prefs(context: Context): SharedPreferences =
         context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
 
     fun isUltimateEnabled(context: Context): Boolean =
         prefs(context).getBoolean(KEY_ENABLED, true)
+
+    /** One-time migration: Ultimate is the primary source now, so switch it on for existing installs. */
+    fun ensureUltimateEnabledByDefault(context: Context) {
+        val p = prefs(context)
+        if (!p.getBoolean(KEY_ENABLED_DEFAULT_V2, false)) {
+            p.edit()
+                .putBoolean(KEY_ENABLED, true)
+                .putBoolean(KEY_ENABLED_DEFAULT_V2, true)
+                .apply()
+        }
+    }
 
     fun setUltimateEnabled(context: Context, enabled: Boolean) {
         prefs(context).edit().putBoolean(KEY_ENABLED, enabled).apply()

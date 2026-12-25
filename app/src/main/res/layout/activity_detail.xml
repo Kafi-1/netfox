@@ -12,7 +12,7 @@
         <!-- Backdrop Image -->
         <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="280dp">
+            android:layout_height="@dimen/detail_backdrop_height">
 
             <ImageView
                 android:id="@+id/ivBackdrop"
@@ -25,14 +25,21 @@
                 android:layout_height="match_parent"
                 android:background="@drawable/gradient_bottom" />
 
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="96dp"
+                android:layout_gravity="top"
+                android:background="@drawable/gradient_top" />
+
             <ImageView
                 android:id="@+id/btnBack"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
                 android:layout_margin="16dp"
-                android:padding="8dp"
-                android:src="@android:drawable/ic_menu_revert"
-                android:background="@drawable/bg_content_card" />
+                android:background="@drawable/bg_back_circle"
+                android:contentDescription="Back"
+                android:padding="10dp"
+                android:src="@drawable/ic_arrow_back" />
         </FrameLayout>
 
         <!-- Content Info -->
@@ -40,49 +47,51 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="@dimen/spacing_md">
+            android:paddingStart="@dimen/spacing_md"
+            android:paddingEnd="@dimen/spacing_md"
+            android:paddingTop="@dimen/spacing_sm"
+            android:paddingBottom="@dimen/spacing_lg">
 
             <TextView
                 android:id="@+id/tvTitle"
-                android:layout_width="wrap_content"
+                style="@style/TextAppearance.NetFox.Hero"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="@color/netflix_white"
-                android:textSize="24sp"
-                android:textStyle="bold" />
+                android:textSize="26sp" />
 
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="10dp"
+                android:gravity="center_vertical"
                 android:orientation="horizontal">
 
                 <TextView
                     android:id="@+id/tvYear"
+                    style="@style/TextAppearance.NetFox.Meta"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textColor="@color/netflix_text_secondary"
-                    android:textSize="14sp" />
+                    android:layout_height="wrap_content" />
 
                 <TextView
                     android:id="@+id/tvQuality"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:background="@drawable/bg_input_field"
+                    android:layout_marginStart="10dp"
+                    android:background="@drawable/bg_badge"
                     android:paddingStart="6dp"
                     android:paddingEnd="6dp"
                     android:paddingTop="2dp"
                     android:paddingBottom="2dp"
-                    android:textColor="@color/netflix_white"
-                    android:textSize="11sp" />
+                    android:textColor="@color/netflix_text_secondary"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/tvLanguage"
+                    style="@style/TextAppearance.NetFox.Meta"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:textColor="@color/netflix_text_secondary"
-                    android:textSize="14sp" />
+                    android:layout_marginStart="10dp" />
             </LinearLayout>
 
             <!-- Free/Premium Badge -->
@@ -90,10 +99,10 @@
                 android:id="@+id/tvBadge"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="10dp"
                 android:background="@drawable/bg_btn_netflix"
-                android:paddingStart="8dp"
-                android:paddingEnd="8dp"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
                 android:paddingTop="4dp"
                 android:paddingBottom="4dp"
                 android:textColor="@color/netflix_white"
@@ -101,66 +110,74 @@
                 android:textStyle="bold" />
 
             <!-- Play Button -->
-            <Button
+            <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/btnPlay"
-                style="@style/NetflixButton"
+                style="@style/NetFoxButtonPrimary"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="@dimen/spacing_md"
                 android:text="▶  Play"
                 android:textSize="16sp" />
 
-            <!-- Download Button -->
-            <Button
-                android:id="@+id/btnDownload"
+            <!-- Action Buttons Row -->
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="8dp"
-                android:background="@drawable/bg_input_field"
-                android:text="⬇  Download"
-                android:textColor="@color/netflix_white"
-                android:textSize="14sp" />
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
 
-            <!-- My List / Wishlist Button -->
-            <Button
-                android:id="@+id/btnMyList"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="8dp"
-                android:background="@drawable/bg_input_field"
-                android:text="+ My List"
-                android:textColor="@color/netflix_white"
-                android:textSize="14sp" />
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btnDownload"
+                    style="@style/NetFoxButtonSecondary"
+                    android:layout_width="0dp"
+                    android:layout_height="46dp"
+                    android:layout_weight="1"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:text="⬇  Download"
+                    android:textSize="13sp" />
 
-            <!-- Share Button -->
-            <Button
-                android:id="@+id/btnShare"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="8dp"
-                android:background="@drawable/bg_input_field"
-                android:text="↗  Share"
-                android:textColor="@color/netflix_white"
-                android:textSize="14sp" />
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btnMyList"
+                    style="@style/NetFoxButtonSecondary"
+                    android:layout_width="0dp"
+                    android:layout_height="46dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:text="+ My List"
+                    android:textSize="13sp" />
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btnShare"
+                    style="@style/NetFoxButtonSecondary"
+                    android:layout_width="0dp"
+                    android:layout_height="46dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:text="↗  Share"
+                    android:textSize="13sp" />
+            </LinearLayout>
 
             <!-- Category -->
             <TextView
                 android:id="@+id/tvCategory"
+                style="@style/TextAppearance.NetFox.Meta"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:textColor="@color/netflix_text_secondary"
-                android:textSize="13sp" />
+                android:layout_marginTop="@dimen/spacing_md" />
 
             <!-- Overview -->
             <TextView
                 android:id="@+id/tvOverview"
+                style="@style/TextAppearance.NetFox.Body"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="10dp"
                 android:lineSpacingExtra="3dp"
-                android:textColor="@color/netflix_text_secondary"
-                android:textSize="14sp"
                 android:visibility="gone" />
 
         </LinearLayout>

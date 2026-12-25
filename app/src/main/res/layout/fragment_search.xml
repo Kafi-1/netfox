@@ -2,25 +2,40 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/netflix_black"
+    android:background="@color/netflix_bg"
     android:orientation="vertical"
-    android:padding="@dimen/spacing_md">
+    android:paddingStart="@dimen/spacing_md"
+    android:paddingTop="@dimen/spacing_md"
+    android:paddingEnd="@dimen/spacing_md">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
+        android:fontFamily="sans-serif-medium"
+        android:text="Search"
+        android:textColor="@color/netflix_white"
+        android:textSize="24sp"
+        android:textStyle="bold" />
 
     <!-- Search Bar -->
     <EditText
         android:id="@+id/etSearch"
         android:layout_width="match_parent"
         android:layout_height="48dp"
-        android:background="@drawable/bg_input_field"
-        android:drawableStart="@android:drawable/ic_menu_search"
-        android:drawablePadding="8dp"
+        android:background="@drawable/bg_search_bar"
+        android:drawableStart="@drawable/ic_nav_search"
+        android:drawablePadding="10dp"
+        android:drawableTint="@color/netflix_light_gray"
         android:hint="@string/hint_search"
+        android:imeOptions="actionSearch"
         android:inputType="text"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
+        android:maxLines="1"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
         android:textColor="@color/netflix_white"
         android:textColorHint="@color/netflix_light_gray"
-        android:textSize="16sp" />
+        android:textSize="15sp" />
 
     <!-- Results Grid -->
     <androidx.recyclerview.widget.RecyclerView
@@ -29,7 +44,8 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:layout_marginTop="@dimen/spacing_md"
-        android:clipToPadding="false" />
+        android:clipToPadding="false"
+        android:paddingBottom="@dimen/spacing_md" />
 
     <!-- No Results -->
     <TextView
@@ -37,6 +53,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
+        android:layout_marginTop="48dp"
         android:text="@string/no_results"
         android:textColor="@color/netflix_text_secondary"
         android:textSize="16sp"

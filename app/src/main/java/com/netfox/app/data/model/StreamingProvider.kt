@@ -59,6 +59,8 @@ data class StreamingProvider(
     val hasFreeContent: Boolean = true,
     /** Provider geo-restricts access in at least some regions. */
     val regionRestricted: Boolean = false,
+    /** Optional custom User-Agent applied to the in-app WebView. */
+    val userAgent: String = "",
     val verificationStatus: VerificationStatus = VerificationStatus.UNVERIFIED
 ) : Parcelable {
 

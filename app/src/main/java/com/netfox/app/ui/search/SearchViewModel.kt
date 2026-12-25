@@ -5,7 +5,6 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
-import com.netfox.app.data.local.PrefsManager
 import com.netfox.app.data.local.SearchHistoryManager
 import com.netfox.app.data.model.Content
 import com.netfox.app.data.repository.ContentRepository
@@ -52,16 +51,7 @@ class SearchViewModel @Inject constructor(
             delay(300)
             _isLoading.value = true
 
-            val ultimateResults = contentRepository.searchUltimate(query)
-            if (ultimateResults != null && ultimateResults.isNotEmpty()) {
-                _results.value = ultimateResults
-                SearchHistoryManager.addQuery(getApplication(), query)
-                _isLoading.value = false
-                return@launch
-            }
-
-            val isPremium = PrefsManager.isPremium(getApplication())
-            val results = contentRepository.searchContent(query, isPremium)
+            val results = contentRepository.searchUltimate(query) ?: emptyList()
             _results.value = results
 
             if (results.isNotEmpty()) {
