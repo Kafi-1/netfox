@@ -28,9 +28,12 @@ class ContentCardAdapter(
             if (available > 0) {
                 val itemWidth = (available / gridColumns) - spacing
                 if (itemWidth > 0) {
-                    val lp = view.layoutParams
-                    lp.width = itemWidth
-                    lp.marginEnd = spacing
+                    val lp = view.layoutParams as? ViewGroup.MarginLayoutParams
+                    if (lp != null) {
+                        lp.width = itemWidth
+                        lp.marginEnd = spacing
+                        view.layoutParams = lp
+                    }
                     view.findViewById<ImageView>(R.id.ivPoster).layoutParams.height =
                         (itemWidth * 1.5f).toInt()
                 }
